@@ -2,7 +2,7 @@
 // Netz zuerst: ist Internet da, kommt immer die neueste Oberfläche.
 // Ohne Internet startet die zuletzt geladene Version aus dem Cache.
 // Datenanfragen (andere Adresse) werden nicht gecacht.
-const CACHE = 'mf-1.2.0';
+const CACHE = 'mf-1.3.0';
 const SHELL = ['./', 'index.html', 'kern.js', 'manifest.webmanifest', 'anleitung.html', 'skript.txt', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
 
 self.addEventListener('install', (event) => {
