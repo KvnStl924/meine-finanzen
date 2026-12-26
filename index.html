@@ -1,0 +1,2263 @@
+<!DOCTYPE html>
+<html lang="de" data-theme="dark">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="app-build" content="1.0.0">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,300..600,0..1,0&icon_names=account_balance,account_balance_wallet,add,arrow_downward,calculate,check,check_circle,chevron_left,chevron_right,close,cloud_done,cloud_off,cloud_upload,content_copy,cottage,delete,directions_car,drag_indicator,edit,edit_note,error,event,event_repeat,group,history,home,info,install_mobile,ios_share,key,link,north_east,pause,payments,pets,play_circle,progress_activity,receipt_long,refresh,savings,schedule,settings,shield,south_west,system_update,undo,visibility,visibility_off,wifi&display=block" rel="stylesheet">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Meine Finanzen">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Meine Finanzen</title>
+<meta name="description" content="Einkommen, Fixkosten, Sparen und Kredite an einem Ort.">
+<script src="kern.js?v=1.0.0"></script>
+<style>
+  /* ============ iOS-Systemfarben (Dark Mode) ============ */
+  :root {
+    color-scheme: dark;
+    --bg: #000000;
+    --label: #FFFFFF;
+    --label2: rgba(235,235,245,.62);
+    --label3: rgba(235,235,245,.32);
+    --sep: rgba(84,84,88,.55);
+    --fill: rgba(120,120,128,.32);
+    --fill2: rgba(120,120,128,.22);
+    --fill3: rgba(118,118,128,.16);
+    --blue: #0A84FF; --green: #30D158; --orange: #FF9F0A; --red: #FF453A; --yellow: #FFD60A;
+    --indigo: #5E5CE6; --purple: #BF5AF2; --pink: #FF375F; --teal: #40CBE0; --cyan: #64D2FF; --mint: #63E6E2; --gray: #8E8E93;
+    --s-fix: var(--orange); --s-life: var(--blue); --s-save: var(--green);
+    --glass: rgba(44,44,48,.46);
+    --glass-strong: rgba(30,30,34,.62);
+    --card: rgba(28,28,30,.58);
+    --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui, sans-serif;
+    --spring: cubic-bezier(.34,1.36,.64,1);
+    --ease: cubic-bezier(.32,.72,0,1);
+    --safe-b: env(safe-area-inset-bottom, 0px);
+    --safe-t: env(safe-area-inset-top, 0px);
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--label); }
+  html { overflow-x: hidden; overscroll-behavior-x: none; }
+  body { overflow-x: clip; max-width: 100%; }
+  body {
+    font-family: var(--font);
+    font-size: 17px; line-height: 1.29; letter-spacing: -.012em;
+    -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
+    font-optical-sizing: auto;
+    overscroll-behavior-y: none;
+    min-height: 100vh;
+  }
+  button { font: inherit; color: inherit; border: 0; background: none; padding: 0; cursor: pointer; letter-spacing: inherit; }
+  button:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; border-radius: 12px; }
+  .num { font-variant-numeric: tabular-nums; }
+  .ms {
+    font-family: "Material Symbols Rounded";
+    font-weight: 400; font-style: normal; font-size: 22px; line-height: 1;
+    letter-spacing: normal; text-transform: none; display: inline-block; white-space: nowrap;
+    direction: ltr; font-feature-settings: "liga";
+    font-variation-settings: "FILL" 1, "wght" 500, "GRAD" 0, "opsz" 24;
+    user-select: none; flex-shrink: 0;
+  }
+  .ms.line { font-variation-settings: "FILL" 0, "wght" 500, "GRAD" 0, "opsz" 24; }
+
+  /* ============ Hintergrund: ruhiges Licht hinter dem Glas ============ */
+  .ambient { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; background: #000; }
+  .ambient i { position: absolute; border-radius: 50%; filter: blur(70px); opacity: .55; }
+  .ambient .a1 { width: 520px; height: 520px; left: -180px; top: -160px; background: radial-gradient(circle, #0A3D91 0%, transparent 70%); }
+  .ambient .a2 { width: 460px; height: 460px; right: -200px; top: 260px; background: radial-gradient(circle, #3B1F7A 0%, transparent 70%); opacity: .45; }
+  .ambient .a3 { width: 520px; height: 520px; left: -120px; bottom: -220px; background: radial-gradient(circle, #0B4A55 0%, transparent 70%); opacity: .4; }
+
+  /* ============ Liquid Glass ============ */
+  .glass {
+    position: relative; isolation: isolate;
+    background: var(--glass);
+    -webkit-backdrop-filter: blur(22px) saturate(180%);
+    backdrop-filter: blur(22px) saturate(180%);
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,.18),
+      inset 0 -1px 0 rgba(255,255,255,.04),
+      0 10px 30px rgba(0,0,0,.35);
+  }
+  /* Lichtkante: heller Rand oben links und unten rechts, wie bei echtem Glas */
+  .glass::before {
+    content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none; z-index: 2;
+    background: linear-gradient(140deg, rgba(255,255,255,.55), rgba(255,255,255,.08) 28%, rgba(255,255,255,0) 50%, rgba(255,255,255,.06) 72%, rgba(255,255,255,.32));
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor; mask-composite: exclude;
+  }
+  /* Glanzlicht innen */
+  .glass::after {
+    content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 1;
+    background: radial-gradient(120% 70% at 20% -10%, rgba(255,255,255,.12), transparent 55%);
+  }
+  .glass > * { position: relative; z-index: 3; }
+  /* Echte Lichtbrechung (Chrome/Android): wird per Script aktiviert */
+  .lg-on .glass.refract { -webkit-backdrop-filter: var(--lg-filter, blur(10px)) saturate(170%); backdrop-filter: var(--lg-filter, blur(10px)) saturate(170%); }
+
+  .press { transition: transform .35s var(--spring), background-color .2s, opacity .2s; }
+  .press:active { transform: scale(.96); transition-duration: .12s; }
+
+  /* ============ Gerüst ============ */
+  .app {
+    position: relative; z-index: 1; max-width: 640px; margin: 0 auto; min-height: 100vh;
+    padding: calc(52px + var(--safe-t)) 16px calc(118px + var(--safe-b));
+    transform-origin: 50% 0; transition: transform .5s var(--ease), border-radius .5s var(--ease), filter .5s var(--ease);
+  }
+  .sheet-open .app { transform: scale(.94); border-radius: 22px; filter: brightness(.7); }
+
+  /* Kopfzeile: unsichtbar oben, Glas-Verlauf beim Scrollen (wie iOS) */
+  .topbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 30;
+    height: calc(52px + var(--safe-t)); padding-top: var(--safe-t);
+    pointer-events: none;
+  }
+  .topbar .edge {
+    position: absolute; inset: 0 0 -24px 0; opacity: 0; transition: opacity .25s;
+    background: linear-gradient(to bottom, rgba(0,0,0,.78), rgba(0,0,0,.35) 70%, transparent);
+    -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+    -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent);
+    mask-image: linear-gradient(to bottom, #000 55%, transparent);
+  }
+  .topbar.scrolled .edge { opacity: 1; }
+  .topbar .inner { position: relative; max-width: 640px; margin: 0 auto; height: 52px; display: flex; align-items: center; justify-content: flex-end; padding: 0 16px; gap: 10px; }
+  .topbar .small-title {
+    position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) translateY(6px);
+    font-size: 17px; font-weight: 600; letter-spacing: -.02em; opacity: 0; transition: opacity .2s, transform .3s var(--ease); white-space: nowrap;
+  }
+  .topbar.scrolled .small-title { opacity: 1; transform: translate(-50%, -50%); }
+  .gbtn {
+    pointer-events: auto; width: 40px; height: 40px; border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center; color: var(--label);
+  }
+  .gbtn .ms { font-size: 21px; }
+  .gbtn.spin .ms { animation: spin .9s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .large-title { font-size: 34px; line-height: 41px; font-weight: 700; letter-spacing: -.03em; margin: 2px 4px 14px; transition: opacity .2s; }
+  .ptr { height: 0; display: flex; justify-content: center; align-items: flex-end; overflow: hidden; color: var(--label2); }
+  .ptr .ms { transition: transform .2s; }
+
+  main { position: relative; }
+  .view { animation: viewIn .45s var(--ease) both; }
+  .view.static { animation: none; }
+  .view.from-r { animation-name: fromR; }
+  .view.from-l { animation-name: fromL; }
+  @keyframes viewIn { from { opacity: 0; transform: scale(.985); } to { opacity: 1; transform: none; } }
+  @keyframes fromR { from { opacity: 0; transform: translateX(40px); } to { opacity: 1; transform: none; } }
+  @keyframes fromL { from { opacity: 0; transform: translateX(-40px); } to { opacity: 1; transform: none; } }
+
+  /* ============ Abschnitte & Listen (Inset Grouped) ============ */
+  .sec-h { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 26px 4px 8px; }
+  .sec-h h2 { margin: 0; font-size: 22px; line-height: 28px; font-weight: 700; letter-spacing: -.025em; }
+  .sec-h .aside { font-size: 15px; color: var(--label2); }
+  .sec-h .link { font-size: 17px; color: var(--blue); }
+  .sec-f { font-size: 13px; line-height: 18px; color: var(--label2); margin: 7px 16px 0; }
+
+  .group { border-radius: 26px; overflow: hidden; background: var(--card); }
+  .group.glass { background: var(--card); }
+  .cell {
+    display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 10px 16px; width: 100%; text-align: left;
+    position: relative;
+  }
+  .cell + .cell::before, .cell-wrap + .cell-wrap::before {
+    content: ""; position: absolute; top: 0; right: 0; left: var(--sep-l, 16px); height: .5px; background: var(--sep);
+  }
+  .cell-wrap { position: relative; }
+  .group.icons { --sep-l: 60px; }
+  button.cell:active, .cell-wrap > button.cell:active { background: rgba(255,255,255,.07); }
+  .cell .name { flex: 1; min-width: 0; color: var(--label); }
+  .cell .name.dim { color: var(--label2); }
+  .cell .val { color: var(--label2); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .cell.total .name { font-weight: 600; }
+  .cell.total .val { color: var(--label); font-weight: 600; }
+  .cell .op { width: 14px; color: var(--label3); text-align: center; margin-right: -4px; }
+  .cell .chev { color: var(--label3); font-size: 20px; margin-right: -6px; transition: transform .35s var(--spring); }
+  .cell-wrap.open .chev { transform: rotate(90deg); }
+
+  .tile {
+    width: 32px; height: 32px; border-radius: 9px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center; color: #fff;
+    background: var(--tile, var(--gray));
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.25), inset 0 -8px 14px rgba(0,0,0,.12);
+  }
+  .tile .ms { font-size: 19px; }
+  .tile.txt { font-size: 12px; font-weight: 700; letter-spacing: -.01em; }
+
+  .two { flex: 1; min-width: 0; display: block; }
+  .two .t { font-size: 17px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .two .t.wrap { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.25; }
+  .two .s { font-size: 15px; color: var(--label2); margin-top: 1px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .trail { text-align: right; flex-shrink: 0; font-variant-numeric: tabular-nums; }
+  .trail b { display: block; font-weight: 600; font-size: 17px; }
+  .trail small { display: block; font-size: 13px; color: var(--label2); margin-top: 1px; }
+
+  /* Ausklappbereich (Monate) */
+  .disclose { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .45s var(--ease); }
+  .cell-wrap.open .disclose { grid-template-rows: 1fr; }
+  .disclose > div { overflow: hidden; }
+  .disclose .inner { margin: 0 12px 12px 60px; border-radius: 18px; background: var(--fill3); --sep-l: 14px; }
+  .disclose .cell { min-height: 40px; padding: 8px 14px; font-size: 15px; }
+  .disclose .note { margin: 0 12px 12px 60px; }
+  .disclose .actions { margin: 0 12px 14px 60px; }
+
+  /* ============ Pillen, Buttons, Hinweise ============ */
+  .pill {
+    display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 10px; border-radius: 999px;
+    font-size: 13px; font-weight: 600; letter-spacing: -.005em; white-space: nowrap;
+    background: var(--fill2); color: var(--label2);
+  }
+  .pill.orange { background: rgba(255,159,10,.2); color: var(--orange); }
+  .pill.green { background: rgba(48,209,88,.18); color: var(--green); }
+  .pill.blue { background: rgba(10,132,255,.2); color: #4BA3FF; }
+  .pill .ms { font-size: 15px; }
+
+  .btn-tinted {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 44px; padding: 0 20px; border-radius: 999px;
+    background: rgba(10,132,255,.2); color: #4BA3FF; font-weight: 600; font-size: 17px;
+  }
+  .btn-plain { color: var(--blue); font-size: 17px; display: inline-flex; align-items: center; gap: 4px; height: 36px; }
+  .btn-plain .ms { font-size: 18px; }
+
+  .note {
+    display: flex; gap: 10px; padding: 12px 14px; border-radius: 18px; background: var(--fill3);
+    font-size: 15px; line-height: 20px; color: var(--label2);
+  }
+  .note .ms { color: var(--blue); font-size: 19px; margin-top: 1px; }
+  .note.orange { background: rgba(255,159,10,.14); color: #FFC56B; }
+  .note.orange .ms { color: var(--orange); }
+  .note.green { background: rgba(48,209,88,.13); color: #7EE59A; }
+  .note.green .ms { color: var(--green); }
+  .note b { color: var(--label); font-weight: 600; }
+
+  /* ============ Hero ============ */
+  .hero { border-radius: 30px; padding: 20px 20px 18px; overflow: hidden; }
+  .hero.glass { background: linear-gradient(150deg, rgba(10,132,255,.42), rgba(94,92,230,.22) 55%, rgba(40,40,48,.4)); }
+  .hero.glass.neutral { background: linear-gradient(150deg, rgba(255,159,10,.30), rgba(255,69,58,.12) 60%, rgba(40,40,48,.42)); }
+  .hero .eyebrow { display: flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 600; color: rgba(255,255,255,.82); }
+  .hero .eyebrow .ms { font-size: 18px; }
+  .hero .big {
+    font-size: 54px; line-height: 1; font-weight: 700; letter-spacing: -.045em; margin: 12px 0 6px;
+    font-variant-numeric: tabular-nums; text-shadow: 0 2px 24px rgba(0,0,0,.25);
+  }
+  .hero .big .dec { font-size: 28px; letter-spacing: -.02em; font-weight: 600; opacity: .82; margin-left: 1px; }
+  .hero.compact .big { font-size: 40px; }
+  .hero .sub { font-size: 15px; color: rgba(255,255,255,.72); }
+  .hero .rows { margin-top: 14px; }
+  .hero .cell { padding: 10px 0; min-height: 0; }
+  .hero .cell + .cell::before { left: 0; background: rgba(255,255,255,.14); }
+  .hero .cell .name { color: rgba(255,255,255,.8); }
+  .hero .cell .val { color: #fff; }
+
+  .donut-wrap { display: flex; justify-content: center; margin: 12px 0 14px; }
+  .donut-wrap svg { width: 100%; max-width: 250px; height: auto; overflow: visible; filter: drop-shadow(0 6px 14px rgba(0,0,0,.35)); }
+  .donut-wrap .dnum { font-size: 30px; font-weight: 700; letter-spacing: -.035em; fill: var(--label); font-family: var(--font); }
+  .donut-wrap .dsub { font-size: 13px; font-weight: 500; fill: var(--label2); font-family: var(--font); }
+  .donut-wrap .ring { transform-origin: 100px 100px; animation: ringIn .9s var(--ease) both; }
+  @keyframes ringIn { from { opacity: 0; transform: rotate(-40deg) scale(.92); } to { opacity: 1; transform: none; } }
+  .donut-card { padding: 4px 16px 16px; }
+  .donut-card .legend-row .name { color: var(--label); }
+  .donut-card .legend-row .pct { color: var(--label2); }
+  @keyframes donutIn { from { opacity: 0; transform: rotate(-50deg) scale(.88); } to { opacity: 1; transform: none; } }
+  .split { display: flex; gap: 3px; height: 10px; margin: 18px 0 14px; border-radius: 999px; overflow: hidden; }
+  .split i { display: block; height: 100%; border-radius: 999px; transform-origin: left; animation: grow .9s var(--ease) both; }
+  @keyframes grow { from { transform: scaleX(0); } }
+  .legend { display: grid; gap: 10px; }
+  .legend-row { display: flex; align-items: center; gap: 10px; font-size: 15px; }
+  .legend-row .dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+  .legend-row .name { flex: 1; color: rgba(255,255,255,.85); }
+  .legend-row .val { font-weight: 600; font-variant-numeric: tabular-nums; }
+  .legend-row .pct { width: 40px; text-align: right; font-size: 13px; color: rgba(255,255,255,.55); font-variant-numeric: tabular-nums; }
+
+  /* Monatswechsler */
+  .month-switch { display: flex; align-items: center; justify-content: space-between; height: 54px; border-radius: 999px; padding: 0 6px; margin-bottom: 14px; }
+  .month-switch .label { text-align: center; line-height: 1.15; }
+  .month-switch .label b { display: block; font-size: 17px; font-weight: 600; letter-spacing: -.02em; }
+  .month-switch .label span { font-size: 13px; color: var(--label2); }
+  .month-switch .gbtn { width: 42px; height: 42px; color: var(--blue); }
+  .month-switch .gbtn[disabled] { opacity: .25; pointer-events: none; }
+  .month-switch .gbtn:active { background: rgba(255,255,255,.1); }
+
+  /* Kennzahl in Gruppen */
+  .kpi-cell { padding: 16px 16px 12px; }
+  .kpi-cell .k { font-size: 34px; font-weight: 700; letter-spacing: -.035em; line-height: 1.05; font-variant-numeric: tabular-nums; }
+  .kpi-cell .l { font-size: 15px; color: var(--label2); margin-top: 3px; }
+  .progress { height: 6px; border-radius: 999px; background: var(--fill2); overflow: hidden; margin: 12px 16px 8px; }
+  .progress i { display: block; height: 100%; border-radius: 999px; background: var(--green); min-width: 6px; transform-origin: left; animation: grow .9s var(--ease) both; }
+  .pad { padding: 0 16px 14px; }
+
+  /* Termine */
+  .date-tile {
+    width: 44px; height: 48px; border-radius: 12px; flex-shrink: 0; background: var(--fill3);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1;
+  }
+  .date-tile span { font-size: 11px; font-weight: 600; color: var(--red); margin-bottom: 3px; }
+  .date-tile b { font-size: 20px; font-weight: 600; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+
+  /* ============ Segmented Control ============ */
+  .segmented { position: relative; display: flex; height: 36px; padding: 3px; border-radius: 999px; margin: 0 0 16px; }
+  .segmented .thumb {
+    position: absolute; top: 3px; bottom: 3px; left: 3px; border-radius: 999px; z-index: 0;
+    background: rgba(255,255,255,.2); box-shadow: inset 0 1px 0 rgba(255,255,255,.25), 0 3px 8px rgba(0,0,0,.25);
+    transition: transform .45s var(--spring), width .3s var(--ease);
+  }
+  .segmented button { position: relative; z-index: 1; flex: 1; font-size: 15px; font-weight: 600; color: var(--label2); border-radius: 999px; }
+  .segmented button.on { color: var(--label); }
+
+  /* Filter-Kapseln */
+  .chips { display: flex; gap: 8px; overflow-x: auto; margin: 0 -16px 4px; padding: 4px 16px 10px; scrollbar-width: none; }
+  .chips::-webkit-scrollbar { display: none; }
+  .fchip { flex-shrink: 0; height: 36px; padding: 0 16px; border-radius: 999px; font-size: 15px; font-weight: 600; color: var(--label); }
+  .fchip.on { color: #fff; }
+  .fchip.on.glass { background: rgba(10,132,255,.62); }
+
+  /* ============ Diagramm ============ */
+  .chart-cap { display: flex; justify-content: space-between; align-items: flex-end; padding: 16px 16px 6px; }
+  .chart-cap .m { font-size: 13px; color: var(--label2); }
+  .chart-cap .v { font-size: 34px; font-weight: 700; letter-spacing: -.035em; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .chart-cap .r { text-align: right; }
+  .chart-cap .r b { display: block; font-size: 17px; font-weight: 600; color: var(--label); font-variant-numeric: tabular-nums; } .tri { display: grid; grid-template-columns: auto 1fr 1fr; gap: 9px 14px; align-items: baseline; padding: 16px 16px 12px; font-variant-numeric: tabular-nums; } .tri .hd { font-size: 13px; color: var(--label2); text-align: right; } .tri .rl { font-size: 15px; color: var(--label2); } .tri .rv { font-size: 17px; font-weight: 600; text-align: right; color: var(--label); } .tri .rv.tot { font-size: 20px; font-weight: 700; }
+  .chart-wrap { padding: 4px 12px 12px; }
+  svg.chart { width: 100%; height: auto; display: block; overflow: visible; }
+  svg.chart text { font-family: var(--font); fill: var(--label2); font-size: 11px; font-weight: 500; }
+  svg.chart .grid { stroke: rgba(255,255,255,.12); stroke-width: 1; stroke-dasharray: 2 3; }
+  svg.chart .bar { fill: rgba(10,132,255,.38); transition: fill .2s; }
+  svg.chart .bar.on { fill: var(--blue); }
+  svg.chart .ghost { fill: none; stroke: rgba(255,255,255,.18); stroke-dasharray: 2 3; }
+  svg.chart .hit { fill: transparent; cursor: pointer; }
+
+  /* ============ Tab Bar (schwebend, Liquid Glass) ============ */
+  .tabbar {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 35; pointer-events: none;
+    padding: 0 10px calc(14px + var(--safe-b));
+    transition: transform .5s var(--ease);
+  }
+  .sheet-open .tabbar { transform: translateY(140%); }
+  .tabbar .bar {
+    pointer-events: auto; max-width: 460px; margin: 0 auto; height: 64px; border-radius: 999px;
+    display: flex; padding: 4px; background: var(--glass-strong);
+  }
+  .tabbar .lens {
+    position: absolute; top: 4px; bottom: 4px; left: 4px; border-radius: 999px; z-index: 2;
+    background: rgba(255,255,255,.12);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.28), inset 0 -1px 0 rgba(255,255,255,.06), 0 4px 14px rgba(0,0,0,.25);
+    transition: transform .55s var(--spring), width .3s var(--ease);
+  }
+  .tabbar .lens.squish { animation: squish .55s var(--ease); }
+  @keyframes squish { 35% { scale: 1.12 .9; } }
+  .tabbar button {
+    flex: 1; z-index: 3; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    font-size: 9px; font-weight: 600; letter-spacing: -.02em; min-width: 0; white-space: nowrap; color: var(--label); border-radius: 999px;
+    transition: color .25s;
+  }
+  .tabbar button .ms { font-size: 23px; transition: transform .45s var(--spring); }
+  .tabbar button.on { color: var(--blue); }
+  .tabbar button:active .ms { transform: scale(.86); }
+
+  /* ============ Sheet (iOS 27) ============ */
+  .scrim { position: fixed; inset: 0; z-index: 40; background: rgba(0,0,0,.42); opacity: 0; pointer-events: none; transition: opacity .4s var(--ease); }
+  .scrim.show { opacity: 1; pointer-events: auto; }
+  .sheet {
+    position: fixed; left: 8px; right: 8px; bottom: calc(8px + var(--safe-b)); z-index: 50; max-width: 624px; margin: 0 auto;
+    border-radius: 38px; max-height: 84vh; overflow-y: auto; overscroll-behavior: contain;
+    padding: 6px 20px 24px; background: rgba(36,36,40,.72);
+    -webkit-backdrop-filter: blur(40px) saturate(180%); backdrop-filter: blur(40px) saturate(180%);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.2), 0 20px 60px rgba(0,0,0,.6);
+    transform: translateY(calc(100% + 40px)); transition: transform .55s var(--ease);
+    scrollbar-width: none;
+  }
+  .sheet::-webkit-scrollbar { display: none; }
+  .sheet.show { transform: none; }
+  .sheet.drag { transition: none; }
+  .sheet .grabber { width: 36px; height: 5px; border-radius: 3px; background: rgba(255,255,255,.28); margin: 4px auto 6px; }
+  .sheet .close {
+    position: absolute; top: 14px; right: 14px; width: 34px; height: 34px; border-radius: 50%; z-index: 5;
+    display: flex; align-items: center; justify-content: center; color: var(--label2); background: var(--fill2);
+  }
+  .sheet .close .ms { font-size: 19px; }
+  .sheet h3 { margin: 10px 44px 2px 0; font-size: 22px; line-height: 27px; font-weight: 700; letter-spacing: -.025em; }
+  .sheet .meta { color: var(--label2); font-size: 15px; }
+  .sheet .amount { font-size: 40px; font-weight: 700; letter-spacing: -.04em; margin: 14px 0 16px; font-variant-numeric: tabular-nums; }
+  .sheet .amount small { font-size: 17px; font-weight: 400; color: var(--label2); letter-spacing: -.01em; }
+  .sheet .group { background: var(--fill3); border-radius: 20px; }
+  .sheet .note { margin-top: 12px; }
+  .sheet .head { display: flex; gap: 14px; align-items: center; margin-top: 10px; }
+  .sheet .head .tile { width: 44px; height: 44px; border-radius: 12px; }
+  .sheet .head .tile .ms { font-size: 25px; }
+  .sheet .head h3 { margin: 0 44px 0 0; }
+
+  /* ============ Bearbeiten, Anordnen, Einstellungen ============ */
+  .topbar .inner { justify-content: flex-end; }
+  .topbar .small-title { left: 20px; transform: translate(0, -30%); }
+  .topbar.scrolled .small-title { transform: translate(0, -50%); }
+  .gbtn.wide { width: auto; padding: 0 15px 0 12px; border-radius: 999px; gap: 6px; font-size: 15px; font-weight: 600; }
+  .gbtn[hidden], .upd[hidden] { display: none; }
+  .editing #btnEdit { background: var(--blue); color: #fff; }
+  .editing .topbar .small-title { display: none; }
+  #btnRefresh.offen::after { content: ""; position: absolute; inset: auto; top: 1px; right: 1px; width: 10px; height: 10px; border-radius: 50%; background: var(--orange); }
+  .blk:first-child > .sec-h:first-child { margin-top: 4px; }
+  .blk + .blk > .hero:first-child, .blk + .blk > .group:first-child, .blk + .blk > .note:first-child { margin-top: 18px; }
+  .editing [data-action="ed"] .val, .editing [data-action="ed"] .trail b, .editing [data-action="ed"] .kpi { color: #4BA3FF; }
+  .cell.ed .pen, .editing .cell .chev { font-size: 17px; color: var(--blue); margin-right: -4px; }
+  .editing .cell-wrap .chev { transform: none; }
+  .kpi-cell.ed { display: block; width: 100%; text-align: left; } .kpi-cell.ed .k { color: #4BA3FF; }
+  .ff { cursor: pointer; } .ff .fl { flex: 1; min-width: 0; } .ff .fl small { display: block; font-size: 13px; color: var(--label2); line-height: 1.25; margin-top: 2px; }
+  .ff input:not(.schalter), .ff select, .ff textarea { font: inherit; font-size: 17px; color: #4BA3FF; background: none; border: 0; outline: 0; padding: 4px 0; min-width: 0; text-align: right; border-radius: 6px; }
+  .ff input.zahl { width: 118px; font-variant-numeric: tabular-nums; } .ff .ein { color: var(--label2); margin-left: -8px; min-width: 10px; }
+  .ff input::placeholder { color: var(--label3); }
+  .ff select { max-width: 60%; text-align-last: right; appearance: none; -webkit-appearance: none; } .ff select option { background: #1c1c1e; color: #fff; }
+  .ff.lang { display: block; } .ff.lang .fl { display: block; font-size: 13px; color: var(--label2); } .ff.lang input, .ff.lang textarea { width: 100%; text-align: left; resize: vertical; line-height: 1.35; color: var(--label); }
+  .ff.falsch { background: rgba(255,69,58,.16); } .err { color: var(--red); font-size: 15px; min-height: 22px; margin: 10px 4px 0; }
+  .btn-voll { display: block; width: 100%; min-height: 50px; padding: 10px 16px; border-radius: 999px; background: var(--blue); color: #fff; font-weight: 600; margin-top: 10px; }
+  .btn-voll.zwei { background: var(--fill); } .btn-voll.rot { background: rgba(255,69,58,.16); color: var(--red); } .btn-voll.rot.sicher { background: var(--red); color: #fff; }
+  .schalter { appearance: none; -webkit-appearance: none; width: 51px; height: 31px; border-radius: 999px; background: var(--fill); position: relative; flex: none; margin: 0; transition: background .25s; cursor: pointer; }
+  .schalter::after { content: ""; position: absolute; top: 2px; left: 2px; width: 27px; height: 27px; border-radius: 50%; background: #fff; box-shadow: 0 2px 6px rgba(0,0,0,.3); transition: transform .3s var(--spring); }
+  .schalter:checked { background: var(--green); } .schalter:checked::after { transform: translateX(20px); }
+  .mini { width: 40px; height: 40px; margin: -4px -8px -4px 0; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; color: var(--label2); flex: none; }
+  .ord { background: rgba(44,44,48,.6); min-height: 56px; transition: transform .22s var(--ease); } .ord .griff { color: var(--label3); font-size: 26px; padding: 12px 8px; margin: -12px 0 -12px -8px; touch-action: none; cursor: grab; }
+  .ord.zieht { z-index: 5; transition: none; background: rgba(72,72,78,.96); box-shadow: 0 10px 26px rgba(0,0,0,.5); border-radius: 16px; } .ord.weg .name { color: var(--label3); }
+  #ordnen { overflow: visible; background: none; } .ord:first-child { border-radius: 26px 26px 0 0; } .ord:last-child { border-radius: 0 0 26px 26px; } .ord:only-child { border-radius: 26px; }
+  .toast { white-space: nowrap; max-width: calc(100vw - 24px); }
+  .upd { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(92px + var(--safe-b)); z-index: 36; height: 46px; padding: 0 16px; border-radius: 999px; display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600; white-space: nowrap; } .upd b { color: #4BA3FF; } .upd .ms { color: var(--blue); }
+  .tabbar .tabs { position: relative; display: flex; flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: none; border-radius: 999px; } .tabbar .tabs::-webkit-scrollbar { display: none; }
+  .tabbar .tabs button { flex: 1 0 auto; min-width: 54px; padding: 0 5px; } .tabbar .tabs .lens { top: 0; bottom: 0; left: 0; }
+
+  body.start .topbar, body.start .tabbar, body.start #title { display: none; }
+  .start .logo { display: block; width: 92px; height: 92px; border-radius: 22px; margin: 34px auto 18px; box-shadow: 0 12px 34px rgba(10,108,255,.35); }
+  .view.start h1 { text-align: center; font-size: 30px; font-weight: 700; letter-spacing: -.03em; margin: 0 0 8px; } .view.start > p { text-align: center; color: var(--label2); line-height: 1.45; margin: 0 8px 22px; }
+  .nr { flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--blue); color: #fff; font-weight: 700; font-size: 15px; display: flex; align-items: center; justify-content: center; margin-right: 12px; } .inl { font-size: 20px; vertical-align: -4px; color: var(--blue); }
+  .cell[disabled] .t { color: var(--label2); }
+
+  /* ============ Zustände ============ */
+  .skel { border-radius: 26px; margin-bottom: 14px; background: var(--card); position: relative; overflow: hidden; }
+  .skel::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgba(255,255,255,.06), transparent); animation: shimmer 1.4s infinite; transform: translateX(-100%); }
+  @keyframes shimmer { to { transform: translateX(100%); } }
+  .center-state { text-align: center; padding: 56px 24px; }
+  .center-state .ms { font-size: 52px; color: var(--label3); }
+  .center-state h2 { font-size: 22px; font-weight: 700; letter-spacing: -.02em; margin: 14px 0 6px; }
+  .center-state p { color: var(--label2); font-size: 15px; margin: 0 0 20px; }
+  .footer { text-align: center; font-size: 13px; color: var(--label3); padding: 26px 0 4px; }
+
+  .toast {
+    position: fixed; left: 50%; top: calc(10px + var(--safe-t)); z-index: 70; height: 44px; padding: 0 18px 0 14px; border-radius: 999px;
+    display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600;
+    transform: translate(-50%, -90px) scale(.8); opacity: 0; transition: transform .55s var(--spring), opacity .3s;
+  }
+  .toast .ms { color: var(--green); font-size: 20px; }
+  .toast.show { transform: translate(-50%, 0) scale(1); opacity: 1; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="ambient" aria-hidden="true"><i class="a1"></i><i class="a2"></i><i class="a3"></i></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="lgDefs"></defs></svg>
+
+<header class="topbar" id="topbar">
+  <div class="edge"></div>
+  <div class="inner">
+    <div class="small-title" id="smallTitle">Finanzen</div>
+    <button class="gbtn glass refract press" id="btnRefresh" aria-label="Aktualisieren" data-lg="btn"><span class="ms line">refresh</span></button>
+    <button class="gbtn glass press" id="btnWeg" aria-label="Änderungen verwerfen" hidden><span class="ms">close</span></button>
+    <button class="gbtn glass press wide" id="btnEdit"><span class="ms line">edit</span><span class="tx">Bearbeiten</span></button>
+  </div>
+</header>
+
+<div class="app" id="app">
+  <div class="ptr" id="ptr"><span class="ms line">arrow_downward</span></div>
+  <h1 class="large-title" id="title">Finanzen</h1>
+  <main id="main"></main>
+</div>
+
+<nav class="tabbar" aria-label="Navigation">
+  <div class="bar glass refract" id="tabbarGlass" data-lg="tab">
+    <div class="tabs" id="tabs"><span class="lens" id="lens"></span></div>
+  </div>
+</nav>
+
+<button class="upd glass press" id="upd" hidden><span class="ms">system_update</span><span>Neue Version verfügbar</span><b>Laden</b></button>
+<div class="scrim" id="scrim"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true"></div>
+<div class="toast glass" id="toast"><span class="ms">check_circle</span><span id="toastText"></span></div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ================= Helfer ================= */
+  const MONTHS = ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+  const MONTHS_SHORT = ['Jan','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez'];
+  const eurFmt = new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' });
+  const numFmt = new Intl.NumberFormat('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+  const $ = (s, r) => (r || document).querySelector(s);
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const eur = n => n == null ? '–' : eurFmt.format(n);
+  const has = n => typeof n === 'number' && isFinite(n);
+  function eurBig(n) {
+    if (!has(n)) return '–';
+    const s = numFmt.format(n); const i = s.lastIndexOf(',');
+    return esc(s.slice(0, i)) + '<span class="dec">' + esc(s.slice(i)) + ' €</span>';
+  }
+  function parseDate(iso) { const p = iso.split('-').map(Number); return new Date(p[0], p[1] - 1, p[2]); }
+  function daysBetween(a, b) { return Math.round((parseDate(b) - parseDate(a)) / 86400000); }
+  // Lohn kommt Ende des Vormonats und zählt für den Folgemonat: ab dem eingestellten Tag zeigt die App schon den nächsten Monat.
+  function budgetMonth(iso) { const t = parseDate(iso); return Kern.wechsel() > 1 && t.getDate() >= Kern.wechsel() ? new Date(t.getFullYear(), t.getMonth() + 1, 1) : t; }
+  function inDays(d) {
+    if (d === 0) return 'heute';
+    if (d === 1) return 'morgen';
+    if (d < 0) return 'vorbei';
+    if (d < 14) return 'in ' + d + ' Tagen';
+    if (d < 60) return 'in ' + Math.round(d / 7) + ' Wochen';
+    return 'in ' + Math.round(d / 30) + ' Monaten';
+  }
+  const weekday = new Intl.DateTimeFormat('de-DE', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  const haptic = ms => { try { if (navigator.vibrate) navigator.vibrate(ms || 8); } catch (e) {} };
+
+  // Kategorie → Symbol und iOS-Farbe (wie die Kacheln in den iOS-Einstellungen)
+  const CAT = {
+    'wohnen': ['home', 'var(--orange)'], 'versicherung': ['shield', 'var(--green)'], 'wohnen / versicherung': ['shield', 'var(--green)'],
+    'abo': ['play_circle', 'var(--pink)'], 'finanzierung': ['account_balance', 'var(--indigo)'], 'telekommunikation': ['wifi', 'var(--blue)'],
+    'auto': ['directions_car', 'var(--red)'], 'kostenbeteiligung': ['group', 'var(--teal)'], 'haustiere': ['pets', 'var(--yellow)'], 'bank': ['account_balance', 'var(--gray)']
+  };
+  const catOf = c => CAT[String(c).toLowerCase()] || ['payments', 'var(--gray)'];
+  const tile = (icon, color) => '<span class="tile" style="--tile:' + color + '"><span class="ms">' + icon + '</span></span>';
+
+  /* ================= Zustand ================= */
+  const state = { data: null, tab: 'home', y: 0, m: 0, chartYear: 0, chartSel: null, openMonth: null, filter: 'Alle', taxYear: null };
+
+  /* ================= Daten laden ================= */
+  function steuerBrutto(year) {
+    const d = state.data; if (!d || !d.years) return null;
+    const Y = d.years.find(y => y.year === year);
+    if (!Y) return null;
+    let s = 0, any = false;
+    Y.months.forEach(m => { if (has(m.brutto)) { s += m.brutto; any = true; } });
+    return any ? s : null;
+  }
+  function applyBrutto() {
+    const d = state.data; if (!d || !d.years) return;
+    (d.termine || []).filter(t => t.konto === 'BRUTTO').forEach(t => {
+      const m = String(t.datum).match(/^([0-9]{4})-([0-9]{2})/); if (!m) return;
+      const Y = d.years.find(y => y.year === Number(m[1])); if (!Y) return;
+      const mo = Y.months[Number(m[2]) - 1]; if (mo && has(t.betrag)) mo.brutto = t.betrag;
+    });
+  }
+  const PART_KONTO = ['STUNDEN', 'BONUS', 'AUSHILFE', 'NACHBERECHNUNG', 'KANTINE'];
+  function applyParts() {
+    const d = state.data; if (!d || !d.years) return;
+    (d.termine || []).filter(t => PART_KONTO.includes(t.konto)).forEach(t => {
+      const m = String(t.datum).match(/^([0-9]{4})-([0-9]{2})/); if (!m || !has(t.betrag)) return;
+      const Y = d.years.find(y => y.year === Number(m[1])); if (!Y) return;
+      const mo = Y.months[Number(m[2]) - 1]; if (!mo) return;
+      const key = { STUNDEN: 'stunden', BONUS: 'bonus', AUSHILFE: 'aushilfe', NACHBERECHNUNG: 'nachb', KANTINE: 'kantine' }[t.konto];
+      mo[key] = (mo[key] || 0) + t.betrag;
+    });
+  }
+  function applySpar() {
+    const d = state.data; if (!d || !d.years) return;
+    (d.termine || []).filter(t => ['SPARKONTO', 'SPARDOSE_EIN', 'SPARDOSE_AUS', 'RUECKLAGE'].includes(t.konto)).forEach(t => {
+      const m = String(t.datum).match(/^([0-9]{4})-([0-9]{2})/); if (!m || !has(t.betrag)) return;
+      const Y = d.years.find(y => y.year === Number(m[1])); if (!Y) return;
+      const mo = Y.months[Number(m[2]) - 1]; if (!mo) return;
+      const key = { SPARKONTO: 'spPrivat', SPARDOSE_EIN: 'spEin', SPARDOSE_AUS: 'spAus', RUECKLAGE: 'ruecklage' }[t.konto];
+      mo[key] = (mo[key] || 0) + t.betrag;
+    });
+    // Rücklagen: Ohne eigene Einträge zählt die Sparrate aus dem Jahresblatt (Dauerauftrag),
+    // sobald der Monat begonnen hat. Die Rückzahlung des Nachholbedarfs ist kein neu gespartes Geld.
+    const today = parseDate(d.today);
+    const rz = (d.termine || []).find(t => t.konto === 'RUECKZAHLUNG' && t.datum && has(t.betrag));
+    d.years.forEach(Y => Y.months.forEach((mo, i) => {
+      if (has(mo.ruecklage) || !(mo.sparen > 0) || new Date(Y.year, i, 1) > today) return;
+      const back = rz && new Date(Y.year, i, 1) >= new Date(parseDate(rz.datum).getFullYear(), parseDate(rz.datum).getMonth(), 1) ? rz.betrag : 0;
+      mo.ruecklage = Math.max(mo.sparen - back, 0);
+    }));
+  }
+  function partSpar(mo) {
+    const dn = has(mo.spEin) || has(mo.spAus) ? (mo.spEin || 0) - (mo.spAus || 0) : null;
+    return cell(nameOf('privat'), mo.spPrivat) + cell(nameOf('dose') + ': rein', mo.spEin) + cell(nameOf('dose') + ': raus', mo.spAus) +
+      cell(nameOf('dose'), dn) + cell(nameOf('ruecklage'), mo.ruecklage);
+  }
+  function hinweisOf(m) { return String(m.hinweis || '').trim(); }
+  function stundenOf(mo) { return has(mo.stunden) || has(mo.nachb) ? (mo.stunden || 0) + (mo.nachb || 0) : null; }
+  function partSum(Y, fn) { let s = 0, any = false; Y.months.forEach(m => { const v = fn(m); if (has(v)) { s += v; any = true; } }); return any ? s : null; }
+  function partCells(Y) {
+    const st = partSum(Y, stundenOf), bo = partSum(Y, m => m.bonus), au = partSum(Y, m => m.aushilfe), ka = partSum(Y, m => m.kantine);
+    const bn = Y.months.filter(m => has(m.bonus)).length;
+    let h = cell('Stundenlohn (inkl. Nachberechnung)', st) + cell('Bonus (Jahr)', bo);
+    if (bn) h += cell('Ø Bonus pro Monat (' + bn + ' Monate)', bo / bn);
+    if (au != null) h += cell('Aushilfe (Jahr)', au);
+    if (ka != null) h += cell('Kantine (vom Netto, Jahr)', ka);
+    const sp = partSum(Y, m => m.spPrivat), se = partSum(Y, m => m.spEin), sa = partSum(Y, m => m.spAus), rl = partSum(Y, m => m.ruecklage);
+    const dn = se == null && sa == null ? null : (se || 0) - (sa || 0);
+    h += cell(nameOf('privat'), sp) + cell(nameOf('dose'), dn) + (rl == null ? cellText(nameOf('ruecklage'), 'pausiert') : cell(nameOf('ruecklage'), rl));
+    h += cell('Gespart gesamt', (sp || 0) + (dn || 0) + (rl || 0));
+    return h;
+  }
+  function partRows(mo) {
+    let h = cell('Stundenlohn', mo.stunden);
+    if (has(mo.nachb)) h += cell('Nachberechnung (Stundenlohn)', mo.nachb);
+    h += cell('Bonus', mo.bonus);
+    if (has(mo.aushilfe)) h += cell('Aushilfe', mo.aushilfe);
+    if (has(mo.kantine)) h += cell('Kantine (vom Netto)', mo.kantine);
+    return h;
+  }
+  /* ================= Speicherstände =================
+     state.stand = gültiger Stand, state.work = Arbeitskopie beim Bearbeiten.
+     Jede Änderung wird ein neuer Stand: zuerst auf dem Handy, dann in Google Drive. Nichts wird überschrieben. */
+  const LS = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }, del(k) { try { localStorage.removeItem(k); } catch (e) {} } };
+  const K_STAND = 'mf_stand', K_HIST = 'mf_verlauf', K_ENTWURF = 'mf_entwurf';
+  const klon = o => JSON.parse(JSON.stringify(o));
+  const sync = { id: null, offen: false, zeit: null, laeuft: false, status: 'start', info: '' };
+  const heute = () => isoOf(new Date());
+  const cur = () => state.work || state.stand;
+  const nameOf = k => ((cur() || {}).namen || {})[k] || { privat: 'Sparkonto', ruecklage: 'Rücklagenkonto', dose: 'Spardose' }[k];
+  function rebuild() {
+    state.data = Kern.build(cur(), heute(), sync.zeit || '');
+    applyBrutto(); applyParts(); applySpar();
+  }
+  function lokalSichern(info) {
+    return LS.set(K_STAND, { stand: state.stand, id: sync.id, offen: sync.offen, zeit: sync.zeit, info: info || sync.info });
+  }
+  function verlaufMerken(stand, info, zeit) {
+    const h = LS.get(K_HIST) || []; h.unshift({ zeit: zeit || new Date().toISOString(), info: info || '', stand });
+    while (h.length > 15) h.pop();
+    while (h.length && !LS.set(K_HIST, h)) h.pop();
+  }
+  function dienst(action, extra) {
+    const v = verb(); if (!v) return Promise.reject(new Error('Google Drive ist noch nicht verbunden.'));
+    return fetch(v.u, { method: 'POST', body: JSON.stringify(Object.assign({ key: v.k, action }, extra || {})), cache: 'no-store' })
+      .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(j => {
+        if (j && j.error) { const e = new Error(j.error); e.dienst = true; e.falsch = /verweigert/i.test(j.error); throw e; }
+        if (!j || !j.ok) { const e = new Error('Der Speicher in Google Drive ist noch nicht eingerichtet.'); e.alt = true; throw e; }
+        return j;
+      });
+  }
+  // Neuen Stand anlegen (nach „Fertig“, nach einer Einstellung oder beim Zurückholen)
+  function commit(neu, info) {
+    if (state.stand) verlaufMerken(state.stand, sync.info, sync.zeit);
+    state.stand = neu; sync.offen = true; sync.zeit = new Date().toISOString(); sync.info = info;
+    if (!lokalSichern(info)) toast('Auf dem Handy ist kein Platz mehr', true);
+    hochladen();
+  }
+  function hochladen(force) {
+    if (!verb()) { sync.status = 'lokal'; statusZeigen(); return Promise.resolve(false); }
+    if (sync.laeuft || !sync.offen || !state.stand) return Promise.resolve(false);
+    sync.laeuft = true; sync.status = 'laedt'; statusZeigen();
+    const gesendet = state.stand, zeit = sync.zeit;
+    return dienst('save', { base: force ? null : sync.id, force: !!force, info: sync.info, zeit, stand: gesendet }).then(j => {
+      sync.laeuft = false;
+      if (j.konflikt) { sync.status = 'offen'; statusZeigen(); konflikt(j); return false; }
+      sync.id = j.id; sync.offen = state.stand !== gesendet; sync.status = sync.offen ? 'offen' : 'ok'; lokalSichern(); statusZeigen();
+      if (sync.offen) return hochladen();
+      return true;
+    }).catch(e => { sync.laeuft = false; sync.status = e.falsch ? 'falsch' : e.alt ? 'alt' : 'offen'; sync.fehler = e.message; statusZeigen(); return false; });
+  }
+  function statusZeigen() { const el = $('#syncStatus'); if (el) el.outerHTML = syncZeile(); $('#btnRefresh').classList.toggle('offen', sync.offen && !!verb()); }
+  function konflikt(j) {
+    state.konflikt = j;
+    openSheet('<h3>Zwei verschiedene Stände</h3><div class="meta" style="margin:6px 0 16px">In Google Drive liegt ein neuerer Stand, und auf diesem Handy gibt es eigene Änderungen. Welcher soll gelten? Der andere bleibt unter „Alte Stände“ erhalten.</div>' +
+      '<div class="group">' + cellText('Google Drive', standZeit(j.zeit) + (j.info ? ', ' + j.info : '')) + cellText('Dieses Handy', standZeit(sync.zeit) + (sync.info ? ', ' + sync.info : '')) + '</div>' +
+      '<button class="btn-voll" data-action="konfliktdrive">Stand aus Google Drive nehmen</button><button class="btn-voll zwei" data-action="konflikthandy">Stand vom Handy nehmen</button>');
+  }
+  function standZeit(z) {
+    if (!z) return '–'; const d = new Date(z); if (isNaN(d)) return String(z);
+    return d.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' }) + ', ' + d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) + ' Uhr';
+  }
+  function uebernehmen(j) {
+    if (state.stand && state.stand !== j.stand) verlaufMerken(state.stand, sync.info, sync.zeit);
+    state.stand = j.stand; sync.id = j.id; sync.offen = false; sync.zeit = j.zeit || new Date().toISOString(); sync.info = j.info || ''; sync.status = 'ok'; lokalSichern();
+  }
+  /* ================= Erster Start und Verbindung mit Google Drive ================= */
+  const K_URL = 'mf_adresse', K_KEY = 'mf_schluessel';
+  function verb() { try { const u = localStorage.getItem(K_URL), k = localStorage.getItem(K_KEY); return u && k ? { u, k } : null; } catch (e) { return null; } }
+  function verbSetzen(v) { try { if (v) { localStorage.setItem(K_URL, v.u); localStorage.setItem(K_KEY, v.k); } else { localStorage.removeItem(K_URL); localStorage.removeItem(K_KEY); } } catch (e) {} }
+  const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+  const HANDY = IOS || /Android/.test(navigator.userAgent);
+  const installiert = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  let installFrage = null;
+  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installFrage = e; if (state.schritt === 'install') renderStart('install'); });
+  window.addEventListener('appinstalled', () => { installFrage = null; if (state.schritt === 'install') renderStart('fertiginst'); });
+  const START_TABS = { monate: true, fix: true, sparen: true, kredite: true, haus: false, steuer: false };
+  const START_TEXT = { monate: 'Lohn, Nebenjob, Verlauf im Jahr', fix: 'Miete, Strom, Abos, Versicherungen', sparen: 'Sparkonto, Rücklagen, Bargeld', kredite: 'Restschuld, Raten, Zinsen', haus: 'Nur wenn du selbst eine Wohnung vermietest', steuer: 'Belege und Kosten für die Steuererklärung' };
+  const WECHSEL = [['1', 'am 1.'], ['15', 'am 15.'], ['20', 'am 20.'], ['25', 'am 25.']];
+  const schritt = (n, t) => '<div class="cell"><span class="nr">' + n + '</span><span class="name" style="white-space:normal;line-height:1.35">' + t + '</span></div>';
+  function renderStart(s) {
+    s = s || (HANDY && !installiert() ? 'install' : 'wahl'); state.schritt = s; document.body.classList.add('start');
+    let h = '<div class="view start"><img src="icons/icon-192.png" alt="" class="logo"><h1>' + ({ install: 'Meine Finanzen', fertiginst: 'Fast fertig', wahl: 'Willkommen', bereiche: 'Was brauchst du?' })[s] + '</h1>';
+    if (s === 'install') {
+      h += '<p>Leg die App zuerst auf deinen Startbildschirm. Dann öffnet sie sich wie jede andere App, und deine Zahlen bleiben sicher gespeichert.</p><div class="group glass">' + (IOS
+        ? schritt(1, 'Tippe in Safari auf <b>Teilen</b> <span class="ms line inl">ios_share</span>') + schritt(2, 'Wähle <b>Zum Home-Bildschirm</b>') + schritt(3, 'Öffne die App über das neue Symbol')
+        : installFrage ? '' : schritt(1, 'Tippe in Chrome oben rechts auf die <b>drei Punkte</b>') + schritt(2, 'Wähle <b>Zum Startbildschirm hinzufügen</b> oder <b>App installieren</b>') + schritt(3, 'Öffne die App über das neue Symbol')) + '</div>' +
+        (installFrage && !IOS ? '<button class="btn-voll" data-action="installieren">App installieren</button>' : '') +
+        '<button class="btn-voll zwei" data-action="startwahl">Ohne Installation weiter</button>';
+    } else if (s === 'fertiginst') {
+      h += '<p>Die App ist installiert. Schließe den Browser und öffne „Meine Finanzen“ über das neue Symbol.</p><button class="btn-voll zwei" data-action="startwahl">Hier weitermachen</button>';
+    } else if (s === 'wahl') {
+      h += '<p>Einkommen, Fixkosten, Sparen und Kredite an einem Ort. Deine Zahlen liegen nur auf deinem Handy und, wenn du willst, in deinem eigenen Google Drive.</p>' +
+        '<button class="btn-voll" data-action="startbereiche">Neu anfangen</button><button class="btn-voll zwei" data-action="verbinden">Ich habe schon einen Speicher in Google Drive</button>' +
+        '<div class="sec-f" style="text-align:center">Google Drive kannst du auch später verbinden, unter „Einstellungen“.</div>';
+    } else {
+      h += '<p>Alles lässt sich später in den Einstellungen ändern.</p><div class="group glass icons">' + TABS.filter(t => t[0] in START_TABS).map(t => '<label class="cell">' + tile(t[1], 'var(--indigo)') +
+        '<span class="two"><span class="t" style="display:block">' + t[2] + '</span><span class="s" style="display:block;white-space:normal">' + START_TEXT[t[0]] + '</span></span><input type="checkbox" class="schalter" id="st_' + t[0] + '"' + (START_TABS[t[0]] ? ' checked' : '') + '></label>').join('') + '</div>' +
+        '<div class="group glass" style="margin-top:14px"><label class="cell ff"><span class="fl">Neuer Monat beginnt</span><select id="stWechsel">' + WECHSEL.map(o => '<option value="' + o[0] + '"' + (o[0] === '25' ? ' selected' : '') + '>' + o[1] + '</option>').join('') + '</select></label></div>' +
+        '<div class="sec-f">Kommt dein Lohn erst Ende des Monats, zählt er schon für den nächsten. Dann passt der 25.</div><button class="btn-voll" data-action="startlos">Los geht’s</button>';
+    }
+    $('#main').innerHTML = h + '</div>'; window.scrollTo(0, 0);
+  }
+  function startLos() {
+    const neu = Kern.leer(Number(heute().slice(0, 4)));
+    Object.keys(START_TABS).forEach(t => { neu.einst.tabs[t] = $('#st_' + t).checked; });
+    neu.einst.wechsel = Number($('#stWechsel').value) || 25;
+    document.body.classList.remove('start'); state.schritt = null; state.tab = 'home';
+    sync.id = null; commit(neu, 'Neu angefangen'); rebuild(); initPosition(true); render(); haptic(10);
+    try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
+  }
+  function verbForm(fehler, vor) {
+    vor = vor || {};
+    openForm({
+      titel: 'Google Drive verbinden', meta: 'Beides bekommst du beim Einrichten des Skripts', knopf: 'Verbinden', felder: [{ k: 'u', l: 'Adresse der Web-App', t: 'lang', v: vor.u || '', h: 'beginnt mit https://script.google.com' }, { k: 'k', l: 'Dein Schlüssel', t: 'text', v: vor.k || '', h: 'beginnt mit mf-' }],
+      extra: '<a class="btn-voll zwei" style="text-align:center;text-decoration:none;display:flex;align-items:center;justify-content:center" href="anleitung.html" target="_blank" rel="noopener">Anleitung zum Einrichten</a>',
+      ok(v) {
+        // Beides darf auch zusammen in einem Feld stehen (kopierte Verbindung von einem anderen Gerät)
+        const t = v.u + ' ' + v.k, u = /https:\/\/script\.google\.com\/(?:a\/macros\/[\w.-]+|macros)\/s\/[\w-]+\/exec/.exec(t), k = /mf-[0-9a-f]{64}/i.exec(t);
+        if (!u) return /\/dev\b/.test(t) ? 'Das ist die Testadresse. Nimm die Adresse, die mit /exec endet.' : 'Die Adresse stimmt noch nicht. Sie beginnt mit https://script.google.com und endet mit /exec.';
+        if (!k) return 'Der Schlüssel stimmt noch nicht. Er beginnt mit mf- und ist 67 Zeichen lang.';
+        this.neu = { u: u[0], k: k[0].toLowerCase() };
+      },
+      fertig() { verbTesten(this.neu); }
+    });
+    if (fehler) $('#fErr').textContent = fehler;
+  }
+  function verbTesten(neu) {
+    const alt = verb(); verbSetzen(neu); openSheet('<h3>Verbindung wird geprüft …</h3><div style="height:70px"></div>');
+    dienst('latest', { have: sync.id }).then(() => { closeSheet(); toast('Verbunden'); load(false); }).catch(e => {
+      verbSetzen(alt); verbForm(e.falsch ? 'Der Schlüssel passt nicht zu dieser Adresse.' : e.dienst ? e.message : navigator.onLine === false ? 'Du bist gerade offline.' : 'Keine Antwort. Stimmt die Adresse, und steht im Skript bei „Zugriffsberechtigte“ wirklich „Jeder“?', neu);
+    });
+  }
+  function verbKopieren() {
+    const v = verb(); if (!v) return;
+    openSheet('<h3>Für ein zweites Gerät</h3><div class="meta" style="margin:6px 0 16px">Kopiere die Verbindung und füge sie auf dem anderen Gerät unter „Google Drive verbinden“ ein. Schick sie nur an dich selbst: Wer sie hat, kann deine Zahlen sehen.</div><button class="btn-voll" id="vkop">Verbindung kopieren</button>');
+    $('#vkop').onclick = () => { const w = navigator.clipboard ? navigator.clipboard.writeText(v.u + '\n' + v.k) : Promise.reject(); w.then(() => { closeSheet(); toast('Kopiert'); }).catch(() => toast('Kopieren geht hier nicht', true)); };
+  }
+  function cardStart() {
+    const d = state.data, lohn = d.years.some(y => y.months.some(monthHasIncome)), fix = d.fixkosten.length > 0; if (lohn && fix) return '';
+    const z = (da, a, i, t, s) => '<button class="cell" data-action="' + a + '"' + (da ? ' disabled' : '') + '>' + tile(da ? 'check' : i, da ? 'var(--green)' : 'var(--blue)') + '<span class="two"><span class="t" style="display:block">' + t + '</span><span class="s" style="display:block;white-space:normal">' + s + '</span></span>' + (da ? '' : '<span class="ms chev">chevron_right</span>') + '</button>';
+    return secHead('So fängst du an') + '<div class="group glass icons">' + z(fix, 'startfix', 'receipt_long', 'Fixkosten eintragen', 'Miete, Strom, Versicherungen, Abos') + z(lohn, 'startlohn', 'payments', 'Lohn eintragen', 'Was auf deinem Konto ankommt') + '</div>' +
+      '<div class="sec-f">Die App rechnet so: Vom Lohn geht ein Dauerauftrag für alle Fixkosten auf ein eigenes Konto. Was bleibt, ist zum Leben. Ändern kannst du immer oben über „Bearbeiten“, mit „Fertig“ wird gespeichert.</div>';
+  }
+  function load(isRefresh) {
+    const btn = $('#btnRefresh'); btn.classList.add('spin');
+    let vonHandy = !!state.stand;
+    if (!state.stand) {
+      const l = LS.get(K_STAND);
+      if (l && l.stand && l.stand.v) {
+        state.stand = l.stand; sync.id = l.id; sync.offen = !!l.offen; sync.zeit = l.zeit; sync.info = l.info || ''; sync.status = l.offen ? 'offen' : 'ok'; vonHandy = true;
+        const e = LS.get(K_ENTWURF); if (e && e.v) { state.work = e; state.edit = 'zahlen'; }
+        rebuild(); initPosition(true); render(); if (state.work) setTimeout(() => toast('Entwurf geladen'), 600);
+      }
+    }
+    if (!state.stand && verb()) renderSkeleton();
+    const fertig = () => { btn.classList.remove('spin'); ptrDone(); statusZeigen(); };
+    if (!verb()) { sync.status = 'lokal'; fertig(); if (!vonHandy) renderStart(state.schritt); else if (isRefresh && !state.work) { rebuild(); render('static'); toast('Alles aktuell'); } return; }
+    dienst('latest', { have: sync.id }).then(j => {
+      if (j.leer) { sync.id = null; sync.status = 'ok'; fertig(); if (state.stand) { sync.offen = true; hochladen(); } else renderStart('bereiche'); return; }
+      if (j.id !== sync.id) {
+        if (sync.offen && state.stand) { fertig(); konflikt(j); return; }
+        const erst = !state.stand; uebernehmen(j); document.body.classList.remove('start'); state.schritt = null;
+        if (!state.work) { rebuild(); if (erst) initPosition(true); render(erst ? '' : 'static'); }
+        else { state.fremd = true; }
+        fertig(); if (isRefresh) toast('Neuer Stand geladen'); return;
+      }
+      sync.status = sync.offen ? 'offen' : 'ok'; fertig();
+      if (isRefresh) { if (!state.work) { rebuild(); render('static'); } toast('Alles aktuell'); }
+      if (sync.offen) hochladen();
+    }).catch(e => {
+      sync.status = e.falsch ? 'falsch' : e.alt ? 'alt' : sync.offen ? 'offen' : 'netz'; sync.fehler = e.message; fertig();
+      if (state.stand) { if (isRefresh) toast(e.falsch ? 'Schlüssel passt nicht' : 'Google Drive nicht erreichbar', true); } else renderError(e);
+    });
+  }
+
+  function initPosition(first) {
+    const d = state.data; if (!d.years.length) return;
+    const t = budgetMonth(d.today);
+    if (first) {
+      let yi = d.years.findIndex(y => y.year === t.getFullYear());
+      if (yi < 0) yi = d.years.length - 1;
+      state.y = yi; state.m = t.getMonth(); state.chartYear = yi; lastPaidMonth();
+    }
+    state.y = Math.min(state.y, d.years.length - 1);
+    state.chartYear = Math.min(state.chartYear, d.years.length - 1);
+  }
+
+  /* ================= Rendering ================= */
+  const TITLES = { home: 'Finanzen', monate: 'Einkommen', fix: 'Fixkosten', sparen: 'Sparen', kredite: 'Kredite', haus: 'Haus & Miete', steuer: 'Steuer', einst: 'Einstellungen' };
+  function render(anim) {
+    if (!state.data) return;
+    if (!tabAn(state.tab)) state.tab = 'home';
+    tabLeiste(); document.body.classList.toggle('editing', !!state.edit); $('#btnWeg').hidden = !state.edit; $('#btnRefresh').hidden = !!state.edit; $('#btnEdit').hidden = state.tab === 'einst' && !state.edit;
+    $('#btnEdit').innerHTML = state.edit ? '<span class="ms">check</span><span class="tx">Fertig</span>' : '<span class="ms line">edit</span><span class="tx">Bearbeiten</span>';
+    document.querySelectorAll('.tabbar button').forEach(b => b.classList.toggle('on', b.dataset.tab === state.tab));
+    moveLens();
+    $('#title').textContent = TITLES[state.tab];
+    $('#smallTitle').textContent = TITLES[state.tab];
+    const fn = { home: viewHome, monate: viewMonate, fix: viewFix, sparen: viewSparen, kredite: viewKredite, haus: viewHaus, steuer: viewSteuer, einst: viewEinst }[state.tab]; blocks = []; const oben = fn(), inhalt = state.tab === 'einst' ? oben : state.edit === 'ordnen' ? blockHtml(state.tab) : oben + blockHtml(state.tab);
+    const chipX = (document.querySelector('.chips') || {}).scrollLeft || 0; $('#main').innerHTML = '<div class="view' + (anim ? ' ' + anim : '') + '">' + (state.tab === 'einst' ? '' : editLeiste()) + inhalt + footer() + '</div>'; const chipNow = document.querySelector('.chips'); if (chipNow) chipNow.scrollLeft = chipX;
+    placeThumbs();
+    refreshGlass();
+  }
+
+  function footer() {
+    return state.edit ? '' : '<div class="footer">Stand vom ' + esc(standZeit(sync.zeit)) + '</div>';
+  }
+
+  function renderSkeleton() {
+    $('#main').innerHTML = '<div class="skel" style="height:54px;border-radius:999px"></div><div class="skel" style="height:290px;border-radius:30px"></div><div class="skel" style="height:150px"></div><div class="skel" style="height:220px"></div>';
+  }
+  function renderError(err) {
+    $('#main').innerHTML = '<div class="center-state"><span class="ms">cloud_off</span><h2>Noch keine Daten</h2><p>' +
+      esc(err && err.message ? err.message : err) + '</p><button class="btn-tinted press" data-action="retry"><span class="ms">refresh</span>Erneut laden</button><button class="btn-plain" style="margin-top:14px" data-action="verbinden">Verbindung prüfen</button></div>';
+  }
+
+  // Hilfsbausteine für Listen
+  function cell(name, v, cls, ed) {
+    const e = ed && ED(), t = e ? 'button' : 'div';
+    return '<' + t + ' class="cell' + (cls ? ' ' + cls : '') + (e ? ' ed"' + edAttr(ed) : '"') + '><span class="name">' + esc(name) + '</span><span class="val">' + (has(v) ? esc(eur(v)) : '–') + '</span>' + (e ? '<span class="ms pen">edit</span>' : '') + '</' + t + '>';
+  }
+  const row = cell;
+  function cellText(n, v) { return '<div class="cell"><span class="name" style="flex:0 0 auto">' + esc(n) + '</span><span class="val" style="white-space:normal;text-align:right;flex:1;min-width:0">' + esc(v) + '</span></div>'; }
+  const RING_GRAD = {
+    'var(--blue)': ['#3DB4FF', '#0A6CFF'], 'var(--orange)': ['#FFB020', '#FF8A00'], 'var(--green)': ['#6CE63A', '#1FC84A'],
+    'var(--yellow)': ['#FFE033', '#FFC400'], 'var(--pink)': ['#FF5C8A', '#FF2D55'], 'var(--teal)': ['#4FD8F0', '#18B8D8'],
+    'var(--purple)': ['#D27BFF', '#A93FEF'], 'var(--gray)': ['#B0B0B6', '#7C7C82']
+  };
+  RING_GRAD['var(--s-fix)'] = RING_GRAD['var(--orange)']; RING_GRAD['var(--s-life)'] = RING_GRAD['var(--blue)']; RING_GRAD['var(--s-save)'] = RING_GRAD['var(--green)'];
+  const hexMix = (a, b, t) => {
+    const p = x => [1, 3, 5].map(i => parseInt(x.substr(i, 2), 16));
+    const A = p(a), B = p(b);
+    return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join('');
+  };
+  let ringId = 0;
+  function donutSvg(segs, big, small, label) {
+    // Ein Ring, Stoß an Stoß. Jeder Abschnitt hat einen weichen Farbverlauf (Anfang Grundfarbe, Ende heller)
+    // und ein rundes Ende, das ein Stück auf den nächsten Abschnitt ragt und dort einen kleinen Schatten wirft.
+    const R = 80, SW = 17, cx = 100, cy = 100, rc = SW / 2, capA = rc / R, id = 'rs' + (++ringId);
+    const tot = segs.reduce((a, s) => a + s.v, 0) || 1;
+    let s = '<svg viewBox="0 0 200 200" role="img" aria-label="' + esc(label) + '"><defs><filter id="' + id + '" x="-60%" y="-60%" width="220%" height="220%">' +
+      '<feDropShadow dx="0" dy="0" stdDeviation="2.4" flood-color="#000" flood-opacity=".6"/></filter></defs>' +
+      '<circle cx="' + cx + '" cy="' + cy + '" r="' + R + '" fill="none" stroke="var(--fill3)" stroke-width="' + SW + '"/><g class="ring">';
+    const pt = (a, r) => [cx + (r || R) * Math.cos(a), cy + (r || R) * Math.sin(a)];
+    // Sehr kleine Abschnitte bekommen eine Mindestlänge, damit ihre Rundung sauber aussieht (die Legende zeigt die echten Werte).
+    const raw = segs.map(g => g.v / tot * 2 * Math.PI), minSpan = segs.length > 1 ? capA * 2.6 : 0;
+    const tiny = raw.map(x => x < minSpan), fixed = tiny.filter(Boolean).length * minSpan;
+    const bigSum = raw.reduce((a, x, i) => a + (tiny[i] ? 0 : x), 0) || 1;
+    const spans = raw.map((x, i) => tiny[i] ? minSpan : x * (2 * Math.PI - fixed) / bigSum);
+    let a0 = -Math.PI / 2, caps = '';
+    segs.forEach((g, gi) => {
+      const span = spans[gi], a1 = a0 + span, col = RING_GRAD[g.c] || ['#8E8E93', '#8E8E93'];
+      const n = Math.max(1, Math.ceil(span * 180 / Math.PI / 1.2)), d = span / n;
+      for (let k = 0; k < n; k++) {
+        const t0 = a0 + d * k, t1 = Math.min(a1, t0 + d * 1.8), p0 = pt(t0), p1 = pt(t1);
+        s += '<path d="M' + p0[0].toFixed(2) + ' ' + p0[1].toFixed(2) + ' A' + R + ' ' + R + ' 0 0 1 ' + p1[0].toFixed(2) + ' ' + p1[1].toFixed(2) +
+          '" fill="none" stroke="' + (n === 1 ? col[1] : hexMix(col[1], col[0], k === n - 1 ? 1 : (k + 0.5) / n)) + '" stroke-width="' + SW + '"/>';
+      }
+      if (segs.length > 1) {
+        // Runde Kappe am Ende, die auf den nächsten Abschnitt ragt. Ihr Schatten wird auf die Vorderseite begrenzt,
+        // damit er nicht auf den eigenen Abschnitt fällt (sonst entstehen Kanten im Farbverlauf).
+        const pi = pt(a1, R - rc), po = pt(a1, R + rc), cid = id + 'c' + gi;
+        const w = [[cx, cy]].concat([-0.03, 0.25, 0.5, 0.75].map(t => pt(a1 + t, R * 1.6))), pc = pt(a1);
+        s += '<clipPath id="' + cid + '"><path d="M' + w.map(p => p[0].toFixed(2) + ' ' + p[1].toFixed(2)).join(' L') + ' Z"/></clipPath>';
+        caps += '<g clip-path="url(#' + cid + ')"><g filter="url(#' + id + ')"><circle cx="' + pc[0].toFixed(2) + '" cy="' + pc[1].toFixed(2) + '" r="' + rc + '" fill="' + (n === 1 ? col[1] : col[0]) + '"/></g></g>';
+      }
+      a0 = a1;
+    });
+    s += caps + '</g>';
+    return s + '<text class="dnum" x="100" y="104" text-anchor="middle" style="font-size:' + (big.length > 8 ? 24 : big.length > 6 ? 27 : 31) + 'px">' + esc(big) + '</text><text class="dsub" x="100" y="126" text-anchor="middle">' + esc(small) + '</text></svg>';
+  }
+  function donutLegend(segs, tot) {
+    tot = tot || segs.reduce((a, s) => a + s.v, 0) || 1;
+    return '<div class="legend">' + segs.map(g => '<div class="legend-row"><span class="dot" style="background:' + g.c + '"></span><span class="name">' + esc(g.n) + '</span>' +
+      '<span class="val">' + esc(eur(g.v)) + '</span><span class="pct">' + Math.round(g.v / tot * 100) + ' %</span></div>').join('') + '</div>';
+  }
+  const DONUT_COL = ['var(--blue)', 'var(--orange)', 'var(--green)', 'var(--yellow)', 'var(--pink)', 'var(--teal)', 'var(--purple)'];
+  function cardKategorien(groups, gNames, sumOut) {
+    const segs = gNames.map((g, i) => ({ n: g, v: sumOf(groups[g]), c: DONUT_COL[i] || 'var(--gray)' })).filter(s => s.v > 0);
+    if (segs.length < 2) return '';
+    let list = segs;
+    if (segs.length > 6) {
+      const rest = segs.slice(5);
+      list = segs.slice(0, 5).concat([{ n: 'Sonstiges', v: rest.reduce((a, s) => a + s.v, 0), c: 'var(--gray)' }]);
+    }
+    return secHead('Nach Kategorie') + '<div class="group glass donut-card"><div class="donut-wrap">' +
+      donutSvg(list, eurShort(sumOut), 'pro Monat', 'Fixkosten nach Kategorie') + '</div>' + donutLegend(list) + '</div>';
+  }
+  function cardSparFortschritt() {
+    const d = state.data, Y = d.years[state.y]; if (!Y) return '';
+    const sp = partSum(Y, m => m.spPrivat), se = partSum(Y, m => m.spEin), sa = partSum(Y, m => m.spAus), rl = partSum(Y, m => m.ruecklage);
+    const dn = se == null && sa == null ? null : (se || 0) - (sa || 0);
+    const segs = [
+      { n: nameOf('privat'), v: sp || 0, c: 'var(--blue)' },
+      { n: nameOf('dose'), v: Math.max(dn || 0, 0), c: 'var(--green)' },
+      { n: nameOf('ruecklage'), v: rl || 0, c: 'var(--yellow)' }
+    ];
+    const total = segs.reduce((a, s) => a + s.v, 0);
+    if (total <= 0) return '';
+    return secHead('Sparfortschritt', '<span class="aside">' + Y.year + '</span>') + '<div class="group glass donut-card"><div class="donut-wrap">' +
+      donutSvg(segs.filter(s => s.v > 0), eurShort(total), 'gespart ' + Y.year, 'Gespart gesamt, aufgeteilt nach Konto') + '</div>' +
+      donutLegend(segs.filter(s => s.v > 0), total) + '</div>';
+  }
+  function eurShort(n) { return has(n) ? n.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €' : '–'; }
+  function secHead(title, aside) { return '<div class="sec-h"><h2>' + esc(title) + '</h2>' + (aside || '') + '</div>'; }
+
+  /* ---------- Übersicht ---------- */
+  function curMonth() { const y = state.data.years[state.y]; return { year: y.year, mo: y.months[state.m] }; }
+  function monthHasIncome(mo) { return has(mo.hauptjob) || has(mo.nebenjob); }
+  function lastPaidMonth() {
+    const ys = state.data.years;
+    for (let y = ys.length - 1; y >= 0; y--) for (let m = 11; m >= 0; m--) {
+      if (monthHasIncome(ys[y].months[m])) { state.y = y; state.m = m; state.chartYear = y; return; }
+    }
+  }
+
+  function viewHome() {
+    const d = state.data;
+    if (!d.years.length) return '<div class="center-state"><span class="ms">info</span><h2>Kein Jahresblatt gefunden</h2></div>';
+    blk('start', 'So fängst du an', cardStart());
+    const { year, mo } = curMonth();
+    const first = state.y === 0 && state.m === 0;
+    const last = state.y === d.years.length - 1 && state.m === 11;
+    const bm = budgetMonth(d.today); const isNow = bm.getFullYear() === year && bm.getMonth() === state.m;
+
+    let h = '<div class="month-switch glass refract" data-lg="cap">' +
+      '<button class="gbtn press" data-action="prev" aria-label="Vorheriger Monat"' + (first ? ' disabled' : '') + '><span class="ms">chevron_left</span></button>' +
+      '<div class="label"><b>' + esc(MONTHS[state.m]) + ' ' + year + '</b><span>' + (isNow ? 'Aktueller Monat' : 'Wischen oder Pfeile') + '</span></div>' +
+      '<button class="gbtn press" data-action="next" aria-label="Nächster Monat"' + (last ? ' disabled' : '') + '><span class="ms">chevron_right</span></button></div>';
+
+    const mEd = 'monat:' + year + ':' + state.m; const oben = h; h = '';
+    if (monthHasIncome(mo)) {
+      // Dauerauftrag (Spalte G) enthält das Sparen schon; „Zum Leben“ (Spalte I) ist Einkommen minus Dauerauftrag.
+      const inc = mo.einnahmen || 0, save = mo.sparen || 0;
+      const fix = (mo.ueberweisung || 0) - save;
+      const life = has(mo.leben) ? mo.leben : inc - fix - save;
+      const segs = [
+        { n: 'Dauerauftrag Fixkosten', v: fix, c: 'var(--s-fix)' },
+        { n: 'Zum Leben', v: Math.max(life, 0), c: 'var(--s-life)' },
+        { n: 'Sparen', v: save, c: 'var(--s-save)' }
+      ];
+      const tot = segs.reduce((a, s) => a + s.v, 0) || 1;
+      h += '<section class="hero glass"><div class="eyebrow"><span class="ms">account_balance_wallet</span>Zum Leben übrig</div>' +
+        '<div class="big">' + eurBig(life) + '</div>' +
+        '<div class="sub">von ' + esc(eur(inc)) + ' Einkommen, nach Dauerauftrag' + (save ? ' und Sparen' : '') + '</div>' +
+        '<div class="donut-wrap">' + donutSvg(segs.filter(s => s.v > 0), Math.round(Math.max(life, 0) / tot * 100) + ' %', 'zum Leben', 'Aufteilung des Einkommens') + '</div>' +
+        '<div class="legend">' + segs.filter(s => s.v > 0 || s.n !== 'Sparen').map(s =>
+          '<div class="legend-row"><span class="dot" style="background:' + s.c + '"></span><span class="name">' + esc(s.n) + '</span>' +
+          '<span class="val">' + esc(eur(s.v)) + '</span><span class="pct">' + Math.round(s.v / tot * 100) + ' %</span></div>').join('') +
+        '</div></section>';
+    } else {
+      h += '<section class="hero glass neutral compact"><div class="eyebrow"><span class="ms">schedule</span>Lohn noch nicht eingetragen</div>' +
+        '<div class="big">' + eurBig(mo.ueberweisung) + '</div>' +
+        '<div class="sub">Dauerauftrag für ' + esc(MONTHS[state.m]) + '. Sobald du oben unter „Bearbeiten“ deinen Lohn einträgst, steht hier, was zum Leben bleibt.</div></section>';
+    }
+
+    blk('leben', 'Zum Leben übrig', h); h = '';
+    // Einkommen
+    if (monthHasIncome(mo) || ED()) {
+      h += secHead('Einkommen') + '<div class="group glass">' +
+        cell('Hauptjob', mo.hauptjob, '', mEd) + cell('Nebenjob', mo.nebenjob, '', mEd) + cell('Gesamt aufs Hauptkonto', mo.einnahmen, 'total') + '</div>';
+    }
+    blk('einkommen', 'Einkommen', h); h = '';
+
+    // Fixkostenkonto
+    h += secHead('Fixkostenkonto') + '<div class="group glass">' +
+      '<div class="cell"><span class="op"></span><span class="name">Fixkosten (Ausgaben)</span><span class="val">' + esc(eur(mo.ausgaben)) + '</span></div>' +
+      '<div class="cell"><span class="op">−</span><span class="name">' + (tabAn('haus') ? 'Miete & Beteiligungen' : 'Beteiligungen') + '</span><span class="val">' + esc(eur(mo.eingaenge)) + '</span></div>' +
+      (mo.sparen ? '<div class="cell"><span class="op">+</span><span class="name">Sparen</span><span class="val">' + esc(eur(mo.sparen)) + '</span></div>' : '') +
+      '<div class="cell total"><span class="op">=</span><span class="name">Dauerauftrag</span><span class="val">' + esc(eur(mo.ueberweisung)) + '</span></div></div>';
+
+    if (ED()) h += '<div class="group glass" style="margin-top:10px">' + cell('Sparrate diesen Monat', mo.sparen, '', mEd) + cell('Korrektur auf die Ausgaben', mo.korrektur, '', mEd) + '</div>';
+    blk('fixkonto', 'Fixkostenkonto', h);
+    blk('termine', 'Als Nächstes', cardTermine());
+    return oben;
+  }
+
+  function upcoming() {
+    const d = state.data; return (d.termine || []).filter(t => t.konto !== 'SPARDOSE' && t.konto !== 'SPARPLAN' && t.konto !== 'BRUTTO' && !PART_KONTO.includes(t.konto) && !/^(KREDIT|RUECKZAHLUNG|LOHNSTEUER|STEUER)/.test(t.konto || '') && !['SPARKONTO', 'SPARDOSE_EIN', 'SPARDOSE_AUS', 'RUECKLAGE'].includes(t.konto) && daysBetween(d.today, t.datum) >= 0);
+  }
+
+  function termItem(t, i) {
+    const dt = parseDate(t.datum); const dd = daysBetween(state.data.today, t.datum);
+    const big = has(t.betrag) && t.betrag >= 1000;
+    return '<button class="cell press-row" data-action="termin" data-i="' + i + '">' +
+      '<span class="date-tile"><span>' + MONTHS_SHORT[dt.getMonth()] + '</span><b>' + dt.getDate() + '</b></span>' +
+      '<span class="two"><span class="t wrap" style="display:-webkit-box">' + esc(t.was) + '</span><span class="s" style="display:block">' + esc(t.konto || t.hinweis || '') + '</span></span>' +
+      '<span class="trail">' + (has(t.betrag) ? '<b>' + esc(eur(t.betrag)) + '</b>' : '') +
+      '<span class="pill ' + (dd <= 7 || big ? 'orange' : '') + '" style="margin-top:4px">' + esc(inDays(dd)) + '</span></span></button>';
+  }
+
+  function cardTermine() {
+    const up = upcoming();
+    if (!up.length) return ED() ? secHead('Als Nächstes') + plus('termin:neu', 'Termin hinzufügen') : '';
+    const all = state.data.termine;
+    let h = secHead('Als Nächstes', up.length > 4 ? '<button class="link" data-action="alltermine">Alle ' + up.length + '</button>' : '') +
+      '<div class="group glass" style="--sep-l:72px">';
+    up.slice(0, 4).forEach(t => { h += termItem(t, all.indexOf(t)); });
+    return h + '</div>' + plus('termin:neu', 'Termin hinzufügen');
+  }
+
+  function cardSpardose() {
+    const t = (state.data.termine || []).filter(x => x.konto === 'SPARDOSE');
+    if (t.length < 3) return ED() ? secHead(nameOf('dose')) + plus('dose', 'Eintragen') : '';
+    const dose = t[0], schuld = t[1], gesamt = t[2];
+    let h = secHead(nameOf('dose')) + '<div class="group glass">' +
+      kpiEd('dose', eur(dose.betrag), 'Bargeld in der Dose');
+    if (schuld.betrag > 0 || ED()) h += cell('Muss noch zurückgelegt werden', schuld.betrag, '', 'dose');
+    h += cell('Insgesamt', gesamt.betrag, 'total') + '</div>';
+    if (schuld.betrag > 0 && schuld.hinweis) h += '<div class="note orange" style="margin-top:10px"><span class="ms">undo</span><div>' + esc(schuld.hinweis) + '</div></div>';
+    return h + plus('dosebuchung', 'Rein oder raus');
+  }
+
+  function kpiEd(ed, k, l) { return ED() ? '<button class="kpi-cell ed"' + edAttr(ed) + '><div class="k">' + esc(k) + '</div><div class="l">' + l + '</div></button>' : '<div class="kpi-cell"><div class="k">' + esc(k) + '</div><div class="l">' + l + '</div></div>'; }
+  function cardPrivat() {
+    const p = state.data.privat; if (!p || !p.rows || !p.rows.length) return ED() ? secHead(nameOf('privat')) + plus('privat:neu', 'Buchung eintragen') : '';
+    let h = secHead(nameOf('privat')) + '<div class="group glass">' +
+      '<div class="kpi-cell"><div class="k">' + esc(eur(p.stand)) + '</div><div class="l">Aktueller Stand</div></div>';
+    p.rows.slice(ED() ? 0 : -4).reverse().forEach(r => {
+      h += (ED() ? '<button class="cell ed"' + edAttr('privat:' + r.nr) + '>' : '<div class="cell">') + '<span class="two"><span class="t wrap" style="display:-webkit-box;font-size:15px">' + esc(r.was) + '</span><span class="s" style="display:block;font-size:13px">' + esc(r.datum) + (r.geplant ? ' (geplant)' : '') + '</span></span>' +
+        '<span class="val" style="color:' + (r.betrag < 0 ? 'var(--label2)' : 'var(--green)') + '">' + (r.betrag > 0 ? '+' : '') + esc(eur(r.betrag)) + '</span>' + (ED() ? '<span class="ms pen">edit</span></button>' : '</div>');
+    });
+    return h + '</div>' + plus('privat:neu', 'Buchung eintragen') + '';
+  }
+
+  function cardSparplan(mo) {
+    const s = state.data.sparplan || {};
+    if (!s.nachholbedarf && !s.rate) return ED() ? secHead('Sparplan') + plus('sparplan', 'Sparplan anlegen') : '';
+    const d = state.data, goal = s.nachholbedarf || 0, today = parseDate(d.today);
+    // Aktiv, wenn im heutigen Monat gespart wird (Spalte „Sparen“ im Jahresblatt)
+    const bt = budgetMonth(d.today), ty = d.years.find(y => y.year === bt.getFullYear()), tm = ty && ty.months[bt.getMonth()];
+    const paused = !(tm ? tm.sparen : mo.sparen);
+    // Rückzahlung des Nachholbedarfs: App Termine, Konto RUECKZAHLUNG (Datum = erster Monat, Betrag = Rate) + RUECKZAHLUNG_SONDER
+    const t = d.termine || [];
+    const rz = t.find(x => x.konto === 'RUECKZAHLUNG' && x.datum && has(x.betrag));
+    const sonder = t.filter(x => x.konto === 'RUECKZAHLUNG_SONDER' && x.datum && has(x.betrag)).sort((a, b) => a.datum < b.datum ? -1 : 1);
+    const sonderBis = sonder.filter(x => x.datum <= d.today).reduce((a, x) => a + x.betrag, 0);
+    let rate = 0, months = 0, start = null;
+    if (rz) { rate = rz.betrag; start = parseDate(rz.datum); while (new Date(start.getFullYear(), start.getMonth() + months, 1) <= today) months++; }
+    const paid = Math.min(goal, months * rate + sonderBis), offen = Math.max(goal - paid, 0);
+    const pct = goal ? paid / goal : 0;
+    let ende = null;
+    if (rate > 0 && offen > 0) { const first = months > 0 ? months : 0; ende = new Date(start.getFullYear(), start.getMonth() + first + Math.ceil(offen / rate) - 1, 1); }
+    const repar = has(s.reparaturen) ? s.reparaturen : 0, finanz = Math.max((s.rate || 0) - repar - rate, 0);
+    let h = secHead('Sparplan', paused ? '<span class="pill orange"><span class="ms">pause</span>pausiert</span>' : '<span class="pill green"><span class="ms">check</span>aktiv</span>') +
+      '<div class="group glass">' + (goal ? '<div class="kpi-cell"><div class="k">' + esc(eur(offen)) + '</div><div class="l">' + (offen > 0 ? 'noch zurückzuzahlen (' + esc(nameOf('ruecklage')) + ')' : 'alles zurückgezahlt') + '</div></div>' +
+      '<div class="progress" role="progressbar" aria-valuenow="' + Math.round(pct * 100) + '" aria-valuemin="0" aria-valuemax="100"><i style="width:' + (pct * 100) + '%"></i></div>' +
+      '<div class="pad" style="font-size:13px;color:var(--label2)">' + esc(eur(paid)) + ' von ' + esc(eur(goal)) + ' zurückgezahlt' +
+      (ende ? ' · fertig voraussichtlich ' + esc(monthLabel(ende)) : '') + (months === 0 && start ? ' · Start ' + esc(monthLabel(start)) : '') + '</div>' : '');
+    if (s.rate || ED()) h += cell('Reparaturen', repar, '', 'sparplan') + cell('Weitere Rücklagen', finanz) + (rate || ED() ? cell('Rückzahlung', rate, '', 'sparplan') : '') + cell('Sparen pro Monat', s.rate, 'total', 'sparplan') + (ED() ? cell('Entnommen', s.entnahme, '', 'sparplan') + cell('Ausgefallene Raten', s.pausiert, '', 'sparplan') : '');
+    h += '</div>';
+    if (sonder.length) h += secHead('Sonderzahlungen') + '<div class="group glass">' + sonder.map(x => cell(parseDate(x.datum).toLocaleDateString('de-DE') + (x.datum > d.today ? ' (geplant)' : ''), x.betrag, '', 'termin:' + x.nr)).join('') + '</div>';
+    h += plus('termin:neu:RUECKZAHLUNG_SONDER', 'Sonderzahlung eintragen');
+    if (goal) h += '<div class="note" style="margin-top:10px"><span class="ms">event_repeat</span><div>Zurückzuzahlen sind ' + esc(eur(goal)) + ': ' + esc(eur(s.entnahme)) + ' Entnahme + ' + esc(eur(s.pausiert)) + ' ausgefallene Sparraten. Jeden Monat gehen ' + esc(eur(rate)) + ' davon über den Dauerauftrag zurück.</div></div>';
+    return h;
+  }
+
+  /* ---------- Kredite (Daten aus „App Termine“, Konto KREDIT…) ----------
+     Eine Zeile Konto KREDIT je Kredit: Was = Name, Datum = erste Rate, Betrag = Kreditbetrag.
+     Weitere Zeilen gehören dazu, wenn „Was“ mit „Name:“ beginnt (KREDIT_ZINS, _LAUFZEIT, _RATE,
+     _REST (Datum = Stand), _SONDER, _ZWECK, _ENTLASTUNG). „ABBEZAHLT“ / „VORLÄUFIG“ im Hinweis. */
+  function monthLabel(dt) { return MONTHS[dt.getMonth()] + ' ' + dt.getFullYear(); }
+  function isoOf(dt) { return dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0') + '-' + String(dt.getDate()).padStart(2, '0'); }
+  function kredite() {
+    const t = state.data.termine || [];
+    const bases = t.filter(x => x.konto === 'KREDIT' && x.was);
+    const subs = t.filter(x => /^KREDIT_/.test(x.konto || ''));
+    return bases.map(base => {
+      const name = base.was.trim();
+      const mine = subs.filter(x => {
+        const i = (x.was || '').indexOf(':');
+        return i > 0 ? x.was.slice(0, i).trim() === name : bases.length === 1;
+      }).map(x => Object.assign({}, x, { label: (x.was || '').indexOf(':') > 0 ? x.was.slice(x.was.indexOf(':') + 1).trim() : x.was }));
+      const one = k => mine.find(x => x.konto === k) || {};
+      return kreditCalc(base, name, mine, one);
+    });
+  }
+  function kreditCalc(base, name, mine, one) {
+    const today = parseDate(state.data.today);
+    const done = /abbezahlt/i.test(base.hinweis || '');
+    const vorl = /vorl[äa]ufig/i.test(base.hinweis || '');
+    const zr = one('KREDIT_ZINS'), zm = /(\d+(?:,\d+)?)\s*%/.exec(zr.label || '');
+    const summe = base.betrag, zins = zm ? parseFloat(zm[1].replace(',', '.')) : zr.betrag, n = one('KREDIT_LAUFZEIT').betrag;
+    const r = has(zins) ? zins / 1200 : null;
+    let rate = one('KREDIT_RATE').betrag; const rateCalc = !has(rate) && has(summe) && has(r) && has(n);
+    if (rateCalc) rate = Math.round((r ? summe * r / (1 - Math.pow(1 + r, -n)) : summe / n) * 100) / 100;
+    const restRow = one('KREDIT_REST');
+    const sonder = mine.filter(x => x.konto === 'KREDIT_SONDER' && has(x.betrag) && x.datum).sort((a, b) => a.datum < b.datum ? -1 : 1);
+    const ent = mine.filter(x => x.konto === 'KREDIT_ENTLASTUNG' && has(x.betrag));
+    const k = { name, base, done, vorl, summe, zins, n, rate, rateCalc, sonder, ent, entSum: ent.reduce((a, x) => a + x.betrag, 0),
+      zweck: mine.filter(x => x.konto === 'KREDIT_ZWECK'), start: base.datum ? parseDate(base.datum) : null, rest: null, plan: null };
+    if (done) { k.rest = 0; return k; }
+    // Ausgangspunkt: bekannter Reststand (KREDIT_REST) oder Kreditbetrag zur ersten Rate
+    let bal0, first;
+    if (has(restRow.betrag) && restRow.datum) {
+      const d = parseDate(restRow.datum); bal0 = restRow.betrag;
+      const day = k.start && k.start.getFullYear() > 2000 ? k.start.getDate() : d.getDate();
+      first = new Date(d.getFullYear(), d.getMonth() + 1, 1); first.setDate(Math.min(day, new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate()));
+      k.fromRest = true; k.restDatum = d;
+    } else if (has(summe) && k.start) { bal0 = summe; first = k.start; }
+    if (!has(bal0)) return k;
+    if (!has(r) || !has(rate) || rate <= 0) { k.rest = bal0; return k; }
+    const payDay = k.start && k.start.getFullYear() > 2000 ? k.start.getDate() : first.getDate();
+    // Fälligkeit i: gleicher Tag im Monat, im kurzen Monat am Monatsende (z. B. 30. → 28.02.)
+    const due = i => { const m = new Date(first.getFullYear(), first.getMonth() + i, 1); m.setDate(Math.min(payDay, new Date(m.getFullYear(), m.getMonth() + 1, 0).getDate())); return m; };
+    const zbRow = one('KREDIT_ZINSBINDUNG'); const zb = zbRow.datum ? parseDate(zbRow.datum) : null; k.zb = zb;
+    function sim(list) {
+      const si = list.slice().sort((a, b) => a.datum < b.datum ? -1 : 1);
+      let bal = bal0, i = 0, zinsSum = 0, zinsBis = 0, balToday = null, raten = 0, balZb = null;
+      while (bal > 0.005 && i < 1200) {
+        const d = due(i);
+        while (si.length && parseDate(si[0].datum) < d) bal -= Math.min(si.shift().betrag, bal);
+        if (balToday === null && d > today) balToday = bal;
+        if (bal <= 0.005) break;
+        const z = bal * r; const pay = Math.min(rate, bal + z);
+        if (pay <= z) { i = 1200; break; }
+        bal = bal + z - pay; zinsSum += z; i++;
+        if (d <= today) { zinsBis += z; raten = i; }
+        if (zb && d <= zb) balZb = bal;
+      }
+      if (zb && balZb === null && bal0 > 0 && due(0) > zb) balZb = bal0;
+      return { months: i, end: due(Math.max(i - 1, 0)), zins: zinsSum, zinsBis, rest: balToday === null ? 0 : balToday, raten, endlos: i >= 1200, balZb: zb ? (balZb === null ? 0 : balZb) : null };
+    }
+    k.plan = sim(sonder); k.rest = k.plan.rest;
+    if (sonder.length) k.ohne = sim([]);
+    let nx = 0; while (due(nx) <= today) nx++;
+    const nd = due(nx); nd.setDate(nd.getDate() - 1);
+    if (k.rest > 1000 && !k.plan.endlos) k.mit1000 = sim(sonder.concat([{ datum: isoOf(nd), betrag: 1000 }]));
+    k.first = first; k.bal0 = bal0;
+    return k;
+  }
+  function kreditCard(k, i) {
+    const p = k.plan, started = k.start && parseDate(state.data.today) >= k.start;
+    const pill = k.done ? '<span class="pill green"><span class="ms">check</span>abbezahlt</span>' : k.vorl ? '<span class="pill orange"><span class="ms">edit_note</span>vorläufig</span>' : '';
+    let h = '<div class="sec-h"><h2 style="font-size:19px">' + esc(k.name) + '</h2>' + pill + '</div>' +
+      '<button class="group glass press-row" data-action="kredit" data-i="' + i + '" style="display:block;width:100%;text-align:left;font:inherit;color:inherit;border:0;padding:0">';
+    if (k.done) {
+      h += '<div class="pad" style="font-size:15px;color:var(--label2);padding-top:14px">' + esc((k.base.hinweis || '').replace(/^ABBEZAHLT\s*[–-]\s*/i, '')) + '</div>';
+    } else if (has(k.rest)) {
+      const ref = has(k.summe) ? k.summe : k.bal0;
+      const pct = ref ? Math.max(ref - k.rest, 0) / ref : 0;
+      h += '<div class="kpi-cell"><div class="k">' + esc(eur(k.rest)) + '</div><div class="l">' + (k.start && !started && k.start.getFullYear() > 2000 ? 'Erste Rate am ' + esc(k.start.toLocaleDateString('de-DE')) : 'Restschuld') + '</div></div>';
+      if (p && has(k.summe)) h += '<div class="progress" role="progressbar" aria-valuenow="' + Math.round(pct * 100) + '" aria-valuemin="0" aria-valuemax="100"><i style="width:' + (pct * 100) + '%"></i></div>' +
+        '<div class="pad" style="font-size:13px;color:var(--label2)">' + esc(eur(Math.max(k.summe - k.rest, 0))) + ' getilgt (' + Math.round(pct * 100) + ' %)' + (p.endlos ? '' : ' · fertig ' + esc(monthLabel(p.end))) + '</div>';
+      else if (p && !p.endlos) h += '<div class="pad" style="font-size:13px;color:var(--label2)">fertig ' + esc(monthLabel(p.end)) + '</div>';
+    } else {
+      h += '<div class="pad" style="font-size:15px;color:var(--label2);padding-top:14px">Restschuld noch nicht eingetragen</div>';
+    }
+    if (!k.done && has(k.rate)) h += cell('Monatliche Rate' + (k.rateCalc ? ' (berechnet)' : ''), k.rate);
+    if (!k.done && p && k.zb && has(p.balZb) && p.balZb > 1 && k.zb > parseDate(state.data.today)) h += cell('Restschuld Ende Zinsbindung (' + monthLabel(k.zb) + ')', p.balZb);
+    if (!k.done && k.entSum) h += cell('Dafür fällt weg', -k.entSum) + cell('Unterm Strich pro Monat', k.rate - k.entSum, 'total');
+    return h + '</button>';
+  }
+  function viewKredite() {
+    const ks = kredite();
+    if (!ks.length) return '<div class="center-state"><span class="ms">account_balance</span><h2>Keine Kredite eingetragen</h2><p>Über „Bearbeiten“ kannst du einen hinzufügen.</p></div>' + plus('kredit:neu', 'Kredit hinzufügen');
+    const aktiv = ks.filter(k => !k.done), fertig = ks.filter(k => k.done);
+    const restSum = aktiv.reduce((a, k) => a + (k.rest || 0), 0), offen = aktiv.some(k => !has(k.rest));
+    const rateSum = aktiv.reduce((a, k) => a + (k.rate || 0), 0);
+    let h = '<section class="hero glass neutral compact"><div class="eyebrow"><span class="ms">account_balance</span>Restschuld gesamt</div>' +
+      '<div class="big">' + eurBig(restSum) + '</div>' +
+      '<div class="sub">' + aktiv.length + (aktiv.length === 1 ? ' laufender Kredit · ' : ' laufende Kredite · ') + esc(eur(rateSum)) + ' Raten im Monat' + (offen ? '. Nicht bei jedem Kredit ist die Restschuld eingetragen.' : '') + '</div></section>';
+    blk('gesamt', 'Restschuld gesamt', h);
+    aktiv.forEach(k => { blk('k:' + k.name, k.name, kreditCard(k, ks.indexOf(k))); });
+    if (fertig.length) blk('fertig', 'Abbezahlt', secHead('Abbezahlt') + fertig.map(k => kreditCard(k, ks.indexOf(k))).join(''));
+    blk('info', 'Hinweis', '<div class="sec-f">Antippen ' + (ED() ? 'zum Bearbeiten.' : 'für Details, Sondertilgungen und Zinsen.') + '</div>' + plus('kredit:neu', 'Kredit hinzufügen'));
+    return '';
+  }
+  function sheetKredit(k) {
+    if (!k) return '';
+    const p = k.plan, zinsTxt = has(k.zins) ? String(k.zins).replace('.', ',') + ' %' : null;
+    let h = '<div class="head">' + tile('account_balance', k.done ? 'var(--green)' : 'var(--purple)') + '<div><h3>' + esc(k.name) + '</h3><div class="meta">' +
+      esc([has(k.summe) ? eur(k.summe) : null, zinsTxt, has(k.n) ? Math.round(k.n / 12) + ' Jahre' : null].filter(Boolean).join(' · ') || (k.done ? 'abbezahlt' : 'Kredit')) + '</div></div></div>' +
+      '<div class="amount">' + (has(k.rest) ? esc(eur(k.rest)) : '–') + '<small> Restschuld</small></div>';
+    let g = '';
+    if (has(k.summe)) g += cell('Kreditbetrag', k.summe);
+    if (zinsTxt) g += cellText('Zinssatz', zinsTxt + ' im Jahr');
+    if (has(k.rate)) g += cell('Monatliche Rate' + (k.rateCalc ? ' (berechnet)' : ''), k.rate);
+    if (k.start && k.start.getFullYear() > 2000 && !k.done) g += cellText('Erste Rate', k.start.toLocaleDateString('de-DE'));
+    const full = has(k.summe) && !k.fromRest;
+    if (p && !p.endlos) g += cellText('Letzte Rate', monthLabel(p.end)) + (full ? cellText('Raten bezahlt', p.raten + ' von ' + p.months) : cellText('Raten offen', String(p.months - p.raten)));
+    if (g) h += '<div class="group">' + g + '</div>';
+    if (p && k.zb) h += '<div class="group" style="margin-top:12px">' + cellText('Zinsbindung bis', k.zb.toLocaleDateString('de-DE')) + (p.balZb > 1 ? cell('Restschuld dann', p.balZb, 'total') : cellText('Restschuld dann', 'abbezahlt')) + '</div>';
+    if (p && !p.endlos) h += '<div class="group" style="margin-top:12px">' + (full ? cell('Zinsen bisher', p.zinsBis) : '') + cell('Zinsen ' + (full ? 'insgesamt' : 'ab jetzt bis zum Ende'), p.zins) +
+      (full ? cell('Rückzahlung insgesamt', k.summe + p.zins, 'total') : '') + '</div>' +
+      (k.zb && !full ? '<div class="sec-f">Gerechnet mit dem heutigen Zins bis zum Ende. Nach der Zinsbindung gilt ein neuer Zinssatz.</div>' : '');
+    if (k.sonder.length && p) {
+      h += secHead('Sondertilgungen') + '<div class="group">' + k.sonder.map(s => cell(parseDate(s.datum).toLocaleDateString('de-DE') + (s.datum > state.data.today ? ' (geplant)' : ''), s.betrag)).join('') +
+        (k.ohne ? cell('Spart Zinsen', k.ohne.zins - p.zins, 'total') + cellText('Früher fertig', (k.ohne.months - p.months) + ' Monate') : '') + '</div>';
+    }
+    if (k.mit1000) {
+      h += '<div class="note green" style="margin-top:12px"><span class="ms">savings</span><div>Würdest du vor der nächsten Rate <b>1.000 €</b> sondertilgen, sparst du rund <b>' + esc(eur(p.zins - k.mit1000.zins)) + '</b> Zinsen und bist <b>' + (p.months - k.mit1000.months) + ' Monate</b> früher fertig (' + esc(monthLabel(k.mit1000.end)) + ').</div></div>';
+    }
+    if (k.zweck.length) h += secHead('Wofür') + '<div class="group">' + k.zweck.map(z => has(z.betrag) ? cell(z.label, z.betrag) : cellText(z.label, 'Betrag folgt')).join('') + '</div>';
+    if (k.ent.length && !k.done) h += secHead('Entlastung pro Monat') + '<div class="group">' + k.ent.map(e => cell(e.label, e.betrag)).join('') +
+      cell('Rate', k.rate) + cell('Unterm Strich', k.rate - k.entSum, 'total') + '</div>';
+    const info = (k.base.hinweis || '').replace(/^(ABBEZAHLT|VORL[ÄA]UFIG)\s*[–-]\s*/i, '');
+    if (info) h += '<div class="note' + (k.vorl ? ' orange' : '') + '" style="margin-top:12px"><span class="ms">' + (k.vorl ? 'edit_note' : 'info') + '</span><div>' + esc(info) +
+      (k.rateCalc ? ' Die Rate ist aus Betrag, Zins und Laufzeit berechnet.' : '') + '</div></div>';
+    return h;
+  }
+
+  /* ---------- Sparen ---------- */
+  function viewSparen() {
+    const { mo } = curMonth();
+    blk('fortschritt', 'Sparfortschritt', cardSparFortschritt()); blk('sparplan', 'Sparplan', cardSparplan(mo)); blk('privat', nameOf('privat'), cardPrivat()); blk('dose', nameOf('dose'), cardSpardose());
+    return blocks.length ? '' : '<div class="center-state"><span class="ms">savings</span><h2>Noch nichts gespart</h2><p>Über „Bearbeiten“ kannst du etwas eintragen.</p></div>';
+  }
+
+  /* ---------- Lohnsteuer (App Termine, Konto LOHNSTEUER; Datum = 01.01. des Steuerjahres) ----------
+     Was = „Nr. 22a Bezeichnung“ wie auf der Lohnsteuerbescheinigung, Hinweis = Formular der Steuererklärung.
+     Konto LOHNSTEUER_INFO: Hinweis = „Name: Wert; Name: Wert; Hinweis: Text“. */
+  function lohnsteuerData(year) {
+    const t = (state.data.termine || []).filter(x => String(x.datum || '').slice(0, 4) === String(year));
+    const rows = t.filter(x => x.konto === 'LOHNSTEUER' && has(x.betrag)).map(x => {
+      const m = /^Nr\.\s*(\d+)([a-z]?)\s+(.*)$/.exec(x.was || '');
+      return { tnr: x.nr, nr: m ? m[1] + m[2] : '', ord: m ? Number(m[1]) * 1000 + (m[2] ? m[2].charCodeAt(0) : 0) : 1e9, name: m ? m[3] : x.was, v: x.betrag, form: (x.hinweis || '').trim() || 'Weitere Werte' };
+    }).sort((a, b) => a.ord - b.ord);
+    const val = nr => { const r = rows.find(x => x.nr === nr); return r ? r.v : 0; };
+    const brutto = val('3');
+    if (!rows.length || !(brutto > 0)) return null;
+    const abzug = [['Lohnsteuer', val('4')], ['Solidaritätszuschlag', val('5')], ['Kirchensteuer', val('6')], ['Rentenversicherung', val('23a')],
+      ['Krankenversicherung', val('25')], ['Pflegeversicherung', val('26')], ['Arbeitslosen\u00ADversicherung', val('27')]].filter(x => x[1] > 0);
+    const info = String((t.find(x => x.konto === 'LOHNSTEUER_INFO') || {}).hinweis || '').split(';').map(p => {
+      const i = p.indexOf(':'); return i > 0 ? [p.slice(0, i).trim(), p.slice(i + 1).trim()] : null;
+    }).filter(Boolean);
+    return { year, rows, brutto, lohnsteuer: val('4'), abzug, netto: brutto - abzug.reduce((a, x) => a + x[1], 0), info };
+  }
+  function cardLohnsteuer(year) {
+    const L = lohnsteuerData(year); if (!L) return '';
+    const segs = [['Netto', L.netto]].concat(L.abzug).map((x, i) => ({ n: x[0], v: x[1], c: DONUT_COL[i] || 'var(--gray)' }));
+    const sumRow = '<div class="legend-row" style="border-top:.5px solid var(--sep);padding-top:10px"><span class="dot" style="background:transparent"></span><span class="name"><b>Bruttolohn</b></span>' +
+      '<span class="val">' + esc(eur(L.brutto)) + '</span><span class="pct"></span></div>';
+    return secHead('Lohnsteuer ' + year, '<span class="aside">Hauptjob</span>') + '<div class="group glass donut-card"><div class="donut-wrap">' +
+      donutSvg(segs, Math.round(L.netto / L.brutto * 100) + ' %', 'netto', 'Aufteilung des Bruttolohns ' + year) + '</div>' +
+      donutLegend(segs, L.brutto).replace(/<\/div>$/, sumRow + '</div>') + '</div>' +
+      '<div class="actions"><button class="btn-plain" data-action="lohnsteuer" data-i="' + year + '">Werte für die Steuererklärung<span class="ms">chevron_right</span></button></div>';
+  }
+  function sheetLohnsteuer(year) {
+    const L = lohnsteuerData(year); if (!L) return '';
+    let h = '<div class="head">' + tile('receipt_long', 'var(--orange)') + '<div><h3>Lohnsteuer ' + year + '</h3><div class="meta">Hauptjob, laut Bescheinigung</div></div></div>' +
+      '<div class="amount">' + esc(eur(L.lohnsteuer)) + '<small> bezahlt</small></div>';
+    L.rows.map(r => r.form).filter((f, i, a) => a.indexOf(f) === i).forEach(f => {
+      h += secHead(f) + '<div class="group">' + L.rows.filter(r => r.form === f).map(r => {
+        const p = r.name.split(/,\s+/), sub = [r.nr ? 'Nr. ' + r.nr : '', p.slice(1).join(', ')].filter(Boolean).join(' · ');
+        return (ED() ? '<button class="cell ed"' + edAttr('termin:' + r.tnr) + '>' : '<div class="cell">') + '<span class="two"><span class="t" style="display:block;white-space:normal;overflow:visible">' + esc(p[0].replace('losenvers', 'losen\u00ADvers')) + '</span>' +
+          (sub ? '<span class="s" style="display:block">' + esc(sub) + '</span>' : '') + '</span><span class="val">' + esc(eur(r.v)) + '</span>' + (ED() ? '<span class="ms pen">edit</span></button>' : '</div>');
+      }).join('') + '</div>';
+    });
+    const facts = L.info.filter(x => x[0] !== 'Hinweis'), note = L.info.find(x => x[0] === 'Hinweis');
+    if (facts.length) h += secHead('Angaben') + '<div class="group">' + facts.map(x => cellText(x[0], x[1])).join('') + '</div>';
+    if (note) h += '<div class="note" style="margin-top:12px"><span class="ms">info</span><div>' + esc(note[1]) + '</div></div>';
+    return h;
+  }
+
+  /* ---------- Steuer (Daten: App Termine, Datum im Steuerjahr) ----------
+     STEUER_EINNAHME = Mieteinnahmen, STEUER_HAUS = laufende Kosten (nur der Anteil der Mietwohnung),
+     STEUER_MIETE = Rechnungen für die Mietwohnung, STEUER_ARBEIT = Kosten für den Job.
+     Was = Titel, Hinweis = kleiner Text dazu, Betrag leer = offen, 01.01. = gilt fürs ganze Jahr. */
+  // Einkommensteuertarif je Jahr (§ 32a EStG, Grundtarif), Arbeitnehmer-Pauschbetrag und Verpflegung pro Tag über 8 Stunden.
+  // Für ein neues Steuerjahr hier eine Zeile ergänzen, sonst zeigt die App keine Schätzung.
+  const STEUER_TARIF = {
+    2026: { g0: 12348, g1: 17799, g2: 69878, g3: 277825, a: 914.51, b: 1400, c: 173.10, d: 2397, e: 1034.87, f: 11135.63, g: 19470.38, pausch: 1230, tag8: 14 }
+  };
+  function steuerJahre() {
+    const s = new Set((state.data.termine || []).filter(x => /^(STEUER_|LOHNSTEUER$)/.test(x.konto || '') && x.datum).map(x => Number(String(x.datum).slice(0, 4))));
+    Object.keys((cur() || {}).steuer || {}).forEach(j => s.add(Number(j)));
+    return [...s].sort((a, b) => a - b);
+  }
+  function steuerData(year) {
+    const t = (state.data.termine || []).filter(x => /^STEUER_/.test(x.konto || '') && String(x.datum || '').slice(0, 4) === String(year))
+      .sort((a, b) => a.datum < b.datum ? -1 : a.datum > b.datum ? 1 : 0);
+    const pick = k => t.filter(x => x.konto === k), sum = l => l.reduce((a, x) => a + (x.betrag || 0), 0);
+    const haus = pick('STEUER_HAUS'), rechn = pick('STEUER_MIETE'), arbeit = pick('STEUER_ARBEIT');
+    const S = { haus, rechn, arbeit, ein: sum(pick('STEUER_EINNAHME')), hausSum: sum(haus), rechnSum: sum(rechn), arbeitSum: sum(arbeit) };
+    S.miete = S.hausSum + S.rechnSum; S.gesamt = S.miete + S.arbeitSum;
+    S.offen = arbeit.concat(rechn, haus).filter(x => !has(x.betrag)).map(x => x.was);
+    return S;
+  }
+  function steuerItem(x) {
+    const tag = String(x.datum).slice(5) === '01-01' ? '' : parseDate(x.datum).toLocaleDateString('de-DE');
+    const sub = [tag, x.hinweis].filter(Boolean).join(' · ');
+    const ed = x.ed ? 'steuerhaus:' + x.ed.j + ':' + x.ed.i : 'termin:' + x.nr;
+    return (ED() ? '<button class="cell ed"' + edAttr(ed) + '>' : '<div class="cell">') + '<span class="two"><span class="t" style="display:block;white-space:normal;line-height:1.25">' + esc(String(x.was).replace(/([a-zäöüß])versicherung/g, '$1\u00ADversicherung')) + '</span>' +
+      (sub ? '<span class="s" style="display:block;white-space:normal;font-size:13px;line-height:1.3">' + esc(sub) + '</span>' : '') + '</span>' +
+      (has(x.betrag) ? '<span class="val">' + esc(eur(x.betrag)) + '</span>' : '<span class="pill" style="flex:none">offen</span>') + (ED() ? '<span class="ms pen">edit</span></button>' : '</div>');
+  }
+  function viewSteuer() {
+    const jahre = steuerJahre();
+    if (!jahre.length) return '<div class="center-state"><span class="ms">calculate</span><h2>Noch nichts für die Steuer eingetragen</h2><p>Über „Bearbeiten“ legst du ein Steuerjahr an.</p></div>' + plus('steuerjahr', 'Steuerjahr anlegen');
+    if (!jahre.includes(state.taxYear)) state.taxYear = jahre.filter(y => lohnsteuerData(y)).pop() || jahre[jahre.length - 1];
+    const year = state.taxYear, S = steuerData(year);
+    let h = '';
+    if (jahre.length > 1) {
+      h += '<div class="segmented glass refract" data-lg="cap" data-n="' + jahre.length + '" data-sel="' + jahre.indexOf(year) + '"><span class="thumb"></span>' + jahre.map(y =>
+        '<button data-action="taxyear" data-i="' + y + '" class="' + (y === year ? 'on' : '') + '">' + y + '</button>').join('') + '</div>';
+    }
+
+    const segs = [['Mietwohnung: laufende Kosten', S.hausSum], ['Mietwohnung: Rechnungen', S.rechnSum], ['Arbeit', S.arbeitSum]]
+      .map((x, i) => ({ n: x[0], v: x[1], c: DONUT_COL[i] })).filter(s => s.v > 0);
+    const oben = h + plus('steuerjahr', 'Steuerjahr anlegen'); h = '';
+    if (segs.length) {
+      h += secHead('Absetzen ' + year, S.offen.length ? '<span class="pill orange"><span class="ms">edit_note</span>' + S.offen.length + ' offen</span>' : '') +
+        '<div class="group glass donut-card"><div class="donut-wrap">' + donutSvg(segs, eurShort(S.gesamt), 'absetzbar', 'Absetzbare Kosten ' + year) + '</div>' + donutLegend(segs, S.gesamt) + '</div>';
+    }
+
+    blk('absetzen', 'Absetzen', h); blk('schaetzung', 'Schätzung', cardSchaetzung(year, S)); h = '';
+    if (S.haus.length || S.rechn.length || ED()) {
+      const ant = ((((state.data.haus || {}).nk || {}).items || [])[0] || {}).anteil;
+      h += secHead('Mietwohnung') + '<div class="group glass">' + S.rechn.slice().reverse().map(steuerItem).join('') +
+        (S.haus.length || ED() ? '<button class="cell" data-action="steuerhaus" data-i="' + year + '"><span class="two"><span class="t" style="display:block">Laufende Kosten</span>' +
+          '<span class="s" style="display:block;white-space:normal;font-size:13px;line-height:1.3">Zinsen, Abschreibung, Gas, Wasser und mehr</span></span>' +
+          '<span class="val">' + esc(eur(S.hausSum)) + '</span><span class="ms chev">chevron_right</span></button>' : '') +
+        cell('Absetzbar', S.miete, 'total') +
+        (S.ein ? cell('Mieteinnahmen', S.ein) + cell(S.ein >= S.miete ? 'Überschuss' : 'Verlust', Math.abs(S.ein - S.miete)) : '') + '</div>' +
+        '<div class="sec-f">Rechnungen nur für die Mietwohnung zählen voll. Bei Kosten fürs ganze Haus zählt ihr Anteil' + (has(ant) ? ' von ' + Math.round(ant * 100) + '\u00A0%' : '') + '.</div>' + plus('termin:neu:STEUER_MIETE', 'Rechnung eintragen');
+    }
+    blk('mietwohnung', 'Mietwohnung', h); h = '';
+    if (S.arbeit.length || ED()) {
+      const pausch = (STEUER_TARIF[year] || {}).pausch || 1230, pct = Math.min(S.arbeitSum / pausch, 1), mehr = S.arbeitSum - pausch, p = pausch.toLocaleString('de-DE') + ' €';
+      h += secHead('Arbeit') + '<div class="group glass">' + S.arbeit.map(steuerItem).join('') + cell('Zusammen', S.arbeitSum, 'total') +
+        '<div class="progress" role="progressbar" aria-valuenow="' + Math.round(pct * 100) + '" aria-valuemin="0" aria-valuemax="100"><i style="width:' + (pct * 100) + '%"></i></div>' +
+        '<div class="pad" style="font-size:13px;color:var(--label2)">' + (mehr > 0
+          ? esc(eur(mehr)) + ' über der Pauschale von ' + p + '. Dieser Teil spart dir zusätzlich Steuern.'
+          : esc(eur(S.arbeitSum)) + ' von ' + p + '. So viel zieht das Finanzamt immer pauschal ab. Erst was darüber liegt, spart zusätzlich Steuern.') + '</div></div>' + plus('termin:neu:STEUER_ARBEIT', 'Kosten eintragen');
+    }
+    blk('arbeit', 'Arbeit', h); blk('lohnsteuer', 'Lohnsteuer', cardLohnsteuer(year) + (ED() ? plus('termin:neu:LOHNSTEUER', 'Zeile der Bescheinigung eintragen') : ''));
+    return oben;
+  }
+  function tarifSteuer(zve, T) {
+    const x = Math.floor(zve);
+    if (x <= T.g0) return 0;
+    if (x <= T.g1) { const y = (x - T.g0) / 10000; return Math.floor((T.a * y + T.b) * y); }
+    if (x <= T.g2) { const z = (x - T.g1) / 10000; return Math.floor((T.c * z + T.d) * z + T.e); }
+    return Math.floor(x <= T.g3 ? 0.42 * x - T.f : 0.45 * x - T.g);
+  }
+  // Schätzung mit Lohn und Vermietung. mehr = zusätzliche Kosten für die Arbeit (für den Tipp mit den Tagen).
+  function steuerSchaetzung(year, S, mehr) {
+    const T = STEUER_TARIF[year], L = T && lohnsteuerData(year); if (!L) return null;
+    const val = nr => { const r = L.rows.find(x => x.nr === nr); return r ? r.v : 0; };
+    const arbeit = Math.max(T.pausch, S.arbeitSum + (mehr || 0)), ueber = S.ein - S.miete;
+    // Bis 410 € bleibt der Überschuss steuerfrei, bis 820 € teilweise (§ 46 Abs. 3 und 5 EStG)
+    const miete = ueber <= 0 ? ueber : ueber <= 410 ? 0 : ueber < 820 ? 2 * ueber - 820 : ueber;
+    const basis = val('25') * 0.96 + val('26'), kranken = Math.max(basis, Math.min(1900, basis + val('27')));
+    const zve = Math.max(Math.floor(L.brutto - arbeit + miete - val('23a') - kranken - 36), 0), steuer = tarifSteuer(zve, T);
+    return { T, brutto: L.brutto, arbeit, ueber, miete, rente: val('23a'), kranken, zve, steuer, bezahlt: val('4'), diff: steuer - val('4') };
+  }
+  function schaetzText(diff) {
+    const r = Math.round(diff / 10) * 10;
+    return { r, zahl: 'ca. ' + Math.abs(r).toLocaleString('de-DE') + ' €', wort: r > 0 ? 'Nachzahlung' : r < 0 ? 'Erstattung' : 'Nichts nachzuzahlen' };
+  }
+  function cardSchaetzung(year, S) {
+    const E = steuerSchaetzung(year, S); if (!E) return '';
+    const t = schaetzText(E.diff);
+    let tipp = '';
+    if (E.diff > 0 && S.offen.some(x => /über 8 Stunden/.test(x))) {
+      let n = 1; while (n <= 230 && steuerSchaetzung(year, S, n * E.T.tag8).diff > 0) n++;
+      if (n <= 230) tipp = 'Ab etwa <b>' + n + ' Tagen</b> über 8 Stunden unterwegs zahlst du nichts nach.';
+    }
+    return secHead('Schätzung', S.offen.length ? '<span class="pill orange"><span class="ms">edit_note</span>vorläufig</span>' : '') +
+      '<div class="group glass"><div class="kpi-cell"><div class="k"' + (t.r < 0 ? ' style="color:var(--green)"' : '') + '>' + esc(t.zahl) + '</div><div class="l">' + t.wort + ' nach heutigem Stand</div></div>' +
+      cell('Steuer fürs ganze Jahr', E.steuer) + cell('Lohnsteuer schon bezahlt', E.bezahlt) +
+      '<div class="pad" style="font-size:13px;color:var(--label2);padding-top:12px;line-height:1.4">Gerechnet mit ' + (S.ein || S.miete ? 'Lohn und Vermietung' : 'deinem Lohn') + '.' + (S.offen.length ? ' Noch nicht dabei: ' + esc(S.offen.join(', ')) + '.' : '') + '</div></div>' +
+      (tipp ? '<div class="note green" style="margin-top:10px"><span class="ms">savings</span><div>' + tipp + '</div></div>' : '') +
+      '<div class="actions"><button class="btn-plain" data-action="steuerrechnung" data-i="' + year + '">So ist gerechnet<span class="ms">chevron_right</span></button></div>';
+  }
+  function sheetSchaetzung(year) {
+    const S = steuerData(year), E = steuerSchaetzung(year, S); if (!E) return '';
+    const t = schaetzText(E.diff);
+    const miete = E.ueber < 0 ? 'Verlust Mietwohnung' : E.ueber > 0 && E.ueber <= 410 ? 'Überschuss Mietwohnung, bis 410 € frei' : E.ueber > 0 && E.ueber < 820 ? 'Überschuss Mietwohnung, teilweise frei' : 'Überschuss Mietwohnung';
+    return '<div class="head">' + tile('calculate', 'var(--purple)') + '<div><h3>So ist gerechnet</h3><div class="meta">' + (S.ein || S.miete ? 'Lohn und Vermietung ' : 'Lohn ') + year + '</div></div></div>' +
+      '<div class="amount">' + esc(t.zahl) + '<small> ' + t.wort + '</small></div>' +
+      '<div class="group">' + cell('Bruttolohn', E.brutto) + cell(E.arbeit > E.T.pausch ? 'Kosten für die Arbeit' : 'Pauschale für die Arbeit', -E.arbeit) +
+      (S.ein || S.miete ? cell(miete, E.miete) : '') + cell('Rentenversicherung', -E.rente) + cell('Kranken- und Pflegeversicherung', -E.kranken) + cell('Pauschale Sonderausgaben', -36) +
+      cell('Zu versteuern', E.zve, 'total') + '</div>' +
+      '<div class="group" style="margin-top:12px">' + cell('Steuer laut Tarif ' + year, E.steuer) + cell('Lohnsteuer schon bezahlt', -E.bezahlt) +
+      cell(E.diff > 0 ? 'Nachzahlung' : 'Erstattung', Math.abs(E.diff), 'total') + '</div>' +
+      '<div class="note" style="margin-top:12px"><span class="ms">info</span><div>Das ist eine Schätzung und keine Steuerberatung. Gerechnet ist für Alleinstehende ohne Kinder und ohne Kirchensteuer. Jeder neue Beleg wird sofort mitgerechnet. Von der Krankenversicherung zählen 96 %.</div></div>';
+  }
+  function sheetSteuerHaus(year) {
+    const S = steuerData(year);
+    const rows = S.haus.slice().sort((a, b) => (has(b.betrag) ? b.betrag : -1) - (has(a.betrag) ? a.betrag : -1));
+    return '<div class="head">' + tile('cottage', 'var(--blue)') + '<div><h3>Laufende Kosten</h3><div class="meta">Mietwohnung ' + year + '</div></div></div>' +
+      '<div class="amount">' + esc(eur(S.hausSum)) + '<small> absetzbar</small></div><div class="group">' + rows.map(steuerItem).join('') + '</div>' + plus('steuerhaus:' + year + ':neu', 'Kosten hinzufügen');
+  }
+
+  /* ---------- Einkommen ---------- */
+  function viewMonate() {
+    const d = state.data; const Y = d.years[state.chartYear];
+    let h = '';
+    if (d.years.length > 1) {
+      h += '<div class="segmented glass refract" data-lg="cap" data-n="' + d.years.length + '" data-sel="' + state.chartYear + '"><span class="thumb"></span>' + d.years.map((y, i) =>
+        '<button data-action="year" data-i="' + i + '" class="' + (i === state.chartYear ? 'on' : '') + '">' + y.year + '</button>').join('') + '</div>';
+    }
+    const filled = Y.months.map((m, i) => ({ m, i })).filter(x => monthHasIncome(x.m));
+    const sum = k => filled.reduce((a, x) => a + (x.m[k] || 0), 0);
+
+    const oben = h; h = '';
+    // Diagramm
+    let sel = state.chartSel;
+    if (sel == null || !monthHasIncome(Y.months[sel])) sel = filled.length ? filled[filled.length - 1].i : null;
+    h += '<div class="group glass">' +
+      (function () { const mo = sel != null ? Y.months[sel] : null; const f = v => has(v) ? esc(eur(v)) : '–'; const yr = k => filled.length ? f(sum(k)) : '–'; const sb = steuerBrutto(Y.year); const yb = sb == null ? '–' : f(sb); const st = partSum(Y, stundenOf); const bo = partSum(Y, m => m.bonus); const au = partSum(Y, m => m.aushilfe); const rw = (n, a, b, tot) => '<span class="rl">' + n + '</span><span class="rv' + (tot ? ' tot' : '') + '">' + a + '</span><span class="rv' + (tot ? ' tot' : '') + '">' + b + '</span>'; return '<div class="tri"><span></span><span class="hd">' + (sel != null ? esc(MONTHS[sel]) : 'Monat') + '</span><span class="hd">' + esc(String(Y.year)) + ' bisher</span>' + rw('Brutto', mo ? f(mo.brutto) : '–', yb) + rw('Stundenlohn', mo ? f(stundenOf(mo)) : '–', st == null ? '–' : f(st)) + rw('Bonus', mo ? f(mo.bonus) : '–', bo == null ? '–' : f(bo)) + (au != null ? rw('Aushilfe', mo ? f(mo.aushilfe) : '–', f(au)) : '') + rw('Netto', mo ? f(mo.einnahmen) : '–', yr('einnahmen')) + rw('Zum Leben', mo ? f(mo.leben) : '–', yr('leben'), true) + '</div>'; })() +
+      '<div class="chart-wrap">' + chartSvg(Y, sel) + '</div></div>';
+
+    blk('diagramm', 'Diagramm', h); h = '';
+    // Summen
+    if (filled.length) {
+      const range = MONTHS_SHORT[filled[0].i] + (filled.length > 1 ? ' bis ' + MONTHS_SHORT[filled[filled.length - 1].i] : '');
+      h += secHead(Y.year + (Y.months[11] && monthHasIncome(Y.months[11]) ? ' Jahres-Recap' : ' bisher'), '<span class="aside">' + esc(range) + '</span>') + '<div class="group glass">' +
+        (steuerBrutto(Y.year) != null ? cell('Brutto', steuerBrutto(Y.year)) : '') + cell('Netto', sum('einnahmen')) + cell('Dauerauftrag Fixkosten', sum('ueberweisung')) +  '' +
+        cell('Zum Leben', sum('leben'), 'total') + cell('Ø Zum Leben pro Monat', sum('leben') / filled.length) + partCells(Y) + '</div>';
+    }
+
+    blk('summen', 'Jahr im Überblick', h); h = '';
+    // Monatsliste
+    h += secHead('Monate') + '<div class="group glass icons">';
+    Y.months.forEach((m, i) => {
+      const inc = monthHasIncome(m); const open = state.openMonth === Y.year + '-' + i;
+      h += '<div class="cell-wrap' + (open ? ' open' : '') + '"><button class="cell" data-action="month" data-i="' + i + '" aria-expanded="' + open + '">' +
+        '<span class="tile txt" style="--tile:' + (inc ? 'var(--blue)' : 'var(--fill)') + '">' + MONTHS_SHORT[i] + '</span>' +
+        '<span class="two"><span class="t" style="display:block">' + esc(MONTHS[i]) + '</span><span class="s" style="display:block">' +
+        (inc ? 'Brutto ' + (has(m.brutto) ? esc(eur(m.brutto)) : '–') + '</span><span class="s" style="display:block">Netto ' + esc(eur(m.einnahmen)) : 'Dauerauftrag ' + esc(eur(m.ueberweisung))) + '</span></span>' +
+        '<span class="trail">' + (inc ? '<b>' + esc(eur(m.leben)) + '</b><small>zum Leben</small>' : '<span class="pill">offen</span>') + '</span>' +
+        '<span class="ms chev">' + chevron() + '</span></button>';
+      h += '<div class="disclose"><div>';
+      if (open) {
+        h += '<div class="inner">' + cell('Brutto', m.brutto) + partRows(m) + cell('Netto gesamt', m.einnahmen) + cell('Zum Leben', m.leben, 'total') + cell('davon Hauptjob', m.hauptjob) + cell('davon Nebenjob', m.nebenjob) +
+          cell('Fixkosten (Ausgaben)', m.ausgaben) + cell(tabAn('haus') ? 'Miete & Beteiligungen' : 'Beteiligungen', m.eingaenge) + cell('Dauerauftrag', m.ueberweisung) +
+          partSpar(m) + '</div>' +
+          (hinweisOf(m) ? '<div class="note"><span class="ms">info</span><div>' + esc(hinweisOf(m)) + '</div></div>' : '') +
+          '<div class="actions"><button class="btn-plain" data-action="gomonth" data-i="' + i + '">In Übersicht öffnen<span class="ms">chevron_right</span></button></div>';
+      }
+      h += '</div></div></div>';
+    });
+    blk('monate', 'Monate', h + '</div>'); return oben;
+  }
+
+  function chartSvg(Y, sel) {
+    const W = 340, H = 180, padL = 44, padB = 22, top = 8;
+    const vals = Y.months.map(m => monthHasIncome(m) && has(m.leben) ? m.leben : null);
+    const max = Math.max(500, ...vals.filter(v => v != null));
+    const step = max > 2500 ? 1000 : 500;
+    const yMax = Math.ceil(max / step) * step;
+    const cw = (W - padL) / 12, bw = Math.min(16, cw - 8);
+    const yPx = v => top + (H - padB - top) * (1 - v / yMax);
+    let s = '<svg class="chart" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Zum Leben pro Monat">';
+    for (let g = 0; g <= yMax; g += step) {
+      const y = yPx(g);
+      s += '<line class="grid" x1="' + padL + '" x2="' + W + '" y1="' + y + '" y2="' + y + '"/>';
+      s += '<text x="0" y="' + (y + 4) + '" text-anchor="start">' + g.toLocaleString('de-DE') + ' €</text>';
+    }
+    vals.forEach((v, i) => {
+      const cx = padL + cw * i + cw / 2; const x = cx - bw / 2; const base = yPx(0);
+      if (v != null) {
+        const y = yPx(Math.max(v, 0)); const hgt = Math.max(base - y, 2); const r = Math.min(bw / 2, hgt / 2);
+        s += '<path class="bar' + (i === sel ? ' on' : '') + '" d="M' + x + ',' + base + 'V' + (y + r) + 'Q' + x + ',' + y + ' ' + (x + r) + ',' + y + 'H' + (x + bw - r) + 'Q' + (x + bw) + ',' + y + ' ' + (x + bw) + ',' + (y + r) + 'V' + base + 'Z"/>';
+      } else {
+        s += '<rect class="ghost" x="' + (x + .5) + '" y="' + (base - 16) + '" width="' + (bw - 1) + '" height="16" rx="' + (bw / 2) + '"/>';
+      }
+      s += '<text x="' + cx + '" y="' + (H - 6) + '" text-anchor="middle"' + (i === sel ? ' style="fill:var(--label);font-weight:700"' : '') + '>' + MONTHS_SHORT[i].charAt(0) + '</text>';
+      if (v != null) s += '<rect class="hit" data-action="bar" data-i="' + i + '" x="' + (cx - cw / 2) + '" y="0" width="' + cw + '" height="' + H + '"><title>' + MONTHS[i] + ': ' + eur(v) + '</title></rect>';
+    });
+    return s + '</svg>';
+  }
+
+  /* ---------- Fixkosten ---------- */
+  function viewFix() {
+    const d = state.data; const items = (d.fixkosten || []).filter(x => x.aktiv);
+    const out = items.filter(x => x.typ === 'Ausgabe'); const inc = items.filter(x => x.typ === 'Eingang');
+    if (!(d.fixkosten || []).length && !ED()) return '<div class="center-state"><span class="ms">receipt_long</span><h2>Noch keine Fixkosten</h2><p>Trage ein, was jeden Monat abgeht.</p><button class="btn-tinted press" data-action="startfix"><span class="ms">add</span>Ersten Posten eintragen</button></div>';
+    const S = d.fixSummen || {};
+    const sumOut = has(S.ausgaben) ? S.ausgaben : out.reduce((a, x) => a + (x.betrag || 0), 0);
+    const mi = (d.haus && d.haus.miete || [])[budgetMonth(d.today).getMonth()] || {};
+
+    let h = '<section class="hero glass"><div class="eyebrow"><span class="ms">receipt_long</span>Fixkosten pro Monat</div>' +
+      '<div class="big">' + eurBig(sumOut) + '</div><div class="sub">' + out.length + ' Posten vom Fixkostenkonto</div>' +
+      '<div class="rows">' +
+      (mi.gesamt ? '<div class="cell"><span class="name">− Miete vom Mieter</span><span class="val">' + esc(eur(mi.gesamt)) + '</span></div>' : '') +
+      '<div class="cell"><span class="name">− Beteiligungen von anderen</span><span class="val">' + esc(eur(S.eingaenge)) + '</span></div>' +
+      '<div class="cell"><span class="name" style="color:#fff;font-weight:600">= Dauerauftrag nötig</span><span class="val" style="font-weight:700;font-size:19px">' + esc(eur(S.ueberweisung)) + '</span></div>' +
+      '</div></section>';
+
+    if (ED() && d.haus.miete.length) h += '<div class="group glass" style="margin-top:10px">' + cell('Miete vom Mieter', mi.gesamt, '', 'miete') + '</div>';
+    blk('summe', 'Fixkosten pro Monat', h); blk('sparpotenzial', 'Sparpotenzial', cardSpar()); h = '';
+    const groups = {};
+    out.forEach(x => { (groups[x.kategorie] = groups[x.kategorie] || []).push(x); });
+    const gNames = Object.keys(groups).sort((a, b) => sumOf(groups[b]) - sumOf(groups[a]));
+    blk('kategorien', 'Nach Kategorie', out.length ? cardKategorien(groups, gNames, sumOut) : '');
+    const chips = ['Alle'].concat(gNames).concat(inc.length ? ['Eingänge'] : []);
+    if (chips.indexOf(state.filter) < 0) state.filter = 'Alle';
+    h += '<div class="chips" style="margin-top:16px">' + chips.map(c => '<button class="fchip glass press' + (c === state.filter ? ' on' : '') + '" data-action="filter" data-v="' + esc(c) + '">' + esc(c) + '</button>').join('') + '</div>';
+
+    const show = state.filter === 'Alle' ? gNames : state.filter === 'Eingänge' ? [] : [state.filter];
+    const all = d.fixkosten;
+    show.forEach(g => {
+      const list = groups[g].slice().sort((a, b) => (b.betrag || 0) - (a.betrag || 0));
+      h += secHead(g, '<span class="aside">' + esc(eur(sumOf(list))) + '</span>') + '<div class="group glass icons">';
+      list.forEach(x => { h += fixItem(x, all.indexOf(x)); });
+      h += '</div>';
+    });
+    if ((state.filter === 'Alle' || state.filter === 'Eingänge') && inc.length) {
+      h += secHead('Eingänge', '<span class="aside" style="color:var(--green)">+ ' + esc(eur(sumOf(inc))) + '</span>') + '<div class="group glass icons">';
+      inc.forEach(x => { h += fixItem(x, all.indexOf(x)); });
+      h += '</div>';
+    }
+    const weg = ED() ? all.filter(x => !x.aktiv) : [];
+    if (weg.length) h += secHead('Nicht aktiv') + '<div class="group glass icons">' + weg.map(x => fixItem(x, all.indexOf(x))).join('') + '</div>';
+    blk('posten', 'Alle Posten', plus('fix:neu', 'Posten hinzufügen') + h); return '';
+  }
+  const sumOf = l => l.reduce((a, x) => a + (x.betrag || 0), 0);
+function sparRows() {
+  const d = state.data;
+  const plan = (d.termine || []).filter(t => t.konto === 'SPARPLAN');
+  return (d.fixkosten || []).filter(x => x.aktiv && x.typ === 'Ausgabe').map(x => {
+    const p = plan.find(t => t.was === x.name);
+    const parts = p ? String(p.hinweis || '').split(' – ') : [];
+    const cur = x.betrag || 0;
+    const target = p && has(p.betrag) ? p.betrag : cur;
+    return { x, act: p ? (parts[0] || 'Prüfen') : 'Behalten', note: parts.slice(1).join(' – '), cur, target, save: Math.max(0, cur - target) };
+  });
+}
+function cardSpar() {
+  const rows = sparRows(); const cur0 = rows.reduce((a, r) => a + r.cur, 0); const save = rows.reduce((a, r) => a + r.save, 0);
+  if (!(state.data.termine || []).some(t => t.konto === 'SPARPLAN')) return '';
+  // Gerundete Einzelbeträge (z. B. 190 € / 12) ergeben sonst 1 Cent Abweichung zur Summe
+  const fs = state.data.fixSummen; const cur = fs && has(fs.ausgaben) && Math.abs(fs.ausgaben - cur0) < 0.05 ? fs.ausgaben : cur0;
+  return secHead('Sparpotenzial') + '<div class="group glass">' +
+    '<div class="kpi-cell"><div class="k">' + esc(eur(save)) + '</div><div class="l">weniger pro Monat · ' + esc(eur(save * 12)) + ' im Jahr</div></div>' +
+    cell('Ausgaben heute pro Monat', cur) + cell('Ausgaben danach pro Monat', cur - save, 'total') + '</div>' +
+    '<div class="actions"><button class="btn-plain" data-action="spar">Alle Posten und Vorschläge<span class="ms">chevron_right</span></button></div>';
+}
+function sheetSpar() {
+  const rows = sparRows(); const cur0 = rows.reduce((a, r) => a + r.cur, 0); const save = rows.reduce((a, r) => a + r.save, 0);
+  // Gerundete Einzelbeträge (z. B. 190 € / 12) ergeben sonst 1 Cent Abweichung zur Summe im Blatt
+  const fs = state.data.fixSummen; const cur = fs && has(fs.ausgaben) && Math.abs(fs.ausgaben - cur0) < 0.05 ? fs.ausgaben : cur0;
+  let h = '<h3>Sparpotenzial</h3><div class="amount">' + esc(eur(save)) + '<small> weniger pro Monat</small></div>' +
+    '<div class="meta" style="margin-bottom:14px">' + esc(eur(save * 12)) + ' im Jahr · heute ' + esc(eur(cur)) + ' pro Monat</div>';
+  [...new Set(['Fällt weg', 'Kündigen', 'Wechseln', 'Prüfen', 'Behalten'].concat(rows.map(r => r.act)))].forEach(a => {
+    const list = rows.filter(r => r.act === a); if (!list.length) return;
+    const s = list.reduce((x, r) => x + r.save, 0);
+    h += secHead(a, '<span class="aside">' + esc(s > 0 ? '− ' + eur(s) : '') + '</span>') + '<div class="group glass">' +
+      list.map(r => '<div class="cell"><span class="two"><span class="t wrap" style="display:-webkit-box">' + esc(r.x.name) + '</span><span class="s" style="display:block">' + esc(r.note || '') + '</span></span><span class="val">' + esc(eur(r.cur)) + (r.save > 0 ? '<span class="s" style="display:block">→ ' + esc(eur(r.target)) + '</span>' : '') + '</span></div>').join('') + '</div>';
+  });
+  return h + '<div class="note"><span class="ms">info</span><div>Ziele bei „Wechseln“ sind Schätzungen, keine Angebote. Vor dem Wechsel das echte Angebot prüfen.</div></div>';
+}
+
+  function fixItem(x, i) {
+    const inc = x.typ === 'Eingang';
+    const diff = has(x.ist) && Math.abs(x.ist - x.betrag) > 0.005;
+    const c = catOf(x.kategorie);
+    return '<button class="cell" data-action="fix" data-i="' + i + '">' + tile(c[0], inc ? 'var(--green)' : c[1]) +
+      '<span class="two"><span class="t wrap" style="display:-webkit-box">' + esc(x.name) + '</span><span class="s" style="display:block">' + esc(x.rhythmus || x.kategorie) + '</span></span>' +
+      '<span class="trail"><b' + (inc ? ' style="color:var(--green)"' : '') + '>' + (inc ? '+ ' : '') + esc(eur(x.betrag)) + '</b>' +
+      (diff ? '<small>kostet ' + esc(eur(x.ist)) + '</small>' : '') + '</span><span class="ms chev">' + chevron() + '</span></button>';
+  }
+
+  /* ---------- Haus ---------- */
+  function viewHaus() {
+    const d = state.data; const H = d.haus || {}; const mo = budgetMonth(d.today).getMonth();
+    const mi = (H.miete || [])[mo] || {};
+    let h = secHead('Miete pro Monat', '<span class="pill">' + esc(MONTHS[mo]) + '</span>').replace('sec-h"', 'sec-h" style="margin-top:4px"') +
+      '<div class="group glass">' + cell('Kaltmiete', mi.kalt, '', 'miete') + cell('Nebenkosten-Vorauszahlung', mi.nk, '', 'miete') +
+      cell('Gesamt aufs Fixkostenkonto', mi.gesamt, 'total') + '</div>';
+    if (!H.nk && !ED()) return '<div class="center-state"><span class="ms">cottage</span><h2>Noch keine Mietwohnung</h2><p>Über „Bearbeiten“ kannst du sie eintragen.</p></div>';
+    blk('miete', 'Miete pro Monat', h); h = '';
+
+    const nk = H.nk;
+    if (nk) {
+      const saldo = nk.saldo || 0; const back = saldo < 0;
+      h += secHead('Nebenkosten ' + (nk.jahr || ''), '<span class="pill blue">Vorschau</span>') +
+        '<div class="note ' + (back ? 'green' : 'orange') + '" style="margin-bottom:10px;align-items:center"><span class="ms" style="font-size:26px">' + (back ? 'south_west' : 'north_east') + '</span><div><b style="font-size:22px;display:block;letter-spacing:-.02em;color:inherit">' + esc(eur(Math.abs(saldo))) + '</b>' +
+        (back ? 'Mieter bekommt voraussichtlich zurück' : 'Mieter zahlt voraussichtlich nach') + '</div></div>' +
+        '<div class="group glass">' + cell('Anteil Mieter an den Kosten', nk.summeMieter) + cell('Vorauszahlungen des Mieters', nk.vorauszahlungen) + '</div>';
+      blk('nk', 'Nebenkosten-Vorschau', h); h = secHead('Kosten im Jahr', '<span class="aside">Mieter ' + (nk.items[0] && has(nk.items[0].anteil) ? Math.round(nk.items[0].anteil * 100) : 0) + ' %</span>') + '<div class="group glass">';
+      nk.items.forEach((x, xi) => {
+        h += (ED() ? '<button class="cell ed"' + edAttr('nk:' + xi) + '>' : '<div class="cell">') + '<span class="two"><span class="t" style="display:block">' + esc(x.name) + '</span><span class="s" style="display:block">' + (has(x.jahr) ? esc(eur(x.jahr)) + ' im Jahr' : 'Betrag offen') + '</span></span><span class="val">' + (has(x.jahr) ? esc(eur(x.mieter)) : '<span class="pill">offen</span>') + '</span>' + (ED() ? '<span class="ms pen">edit</span></button>' : '</div>');
+      });
+      h += '</div>' + plus('nk:neu', 'Kostenart hinzufügen') + '<div class="sec-f">Vorschau aus den Abschlägen. Für die echte Abrechnung trägst du über „Bearbeiten“ die Jahresbeträge ein.</div>';
+      blk('nkkosten', 'Nebenkosten im Jahr', h); h = '';
+    }
+
+    const m = H.monat || {};
+    if (has(m.gesamt)) {
+      const tot = m.gesamt || 1;
+      h += secHead('Hausnebenkosten pro Monat') + '<div class="group glass"><div class="kpi-cell"><div class="k">' + esc(eur(m.gesamt)) + '</div><div class="l">gesamt</div></div>' +
+        '<div class="pad"><div class="split" style="margin-top:4px"><i style="flex:' + m.eigen + ';background:var(--s-life)"></i><i style="flex:' + m.mieter + ';background:var(--s-save);animation-delay:80ms"></i></div>' +
+        '<div class="legend">' +
+        '<div class="legend-row"><span class="dot" style="background:var(--s-life)"></span><span class="name">Dein Anteil</span><span class="val">' + esc(eur(m.eigen)) + '</span><span class="pct">' + Math.round(m.eigen / tot * 100) + ' %</span></div>' +
+        '<div class="legend-row"><span class="dot" style="background:var(--s-save)"></span><span class="name">Anteil Mieter</span><span class="val">' + esc(eur(m.mieter)) + '</span><span class="pct">' + Math.round(m.mieter / tot * 100) + ' %</span></div>' +
+        '</div></div></div>';
+    }
+    blk('monat', 'Hausnebenkosten pro Monat', h); return '';
+  }
+
+  /* ================= Bearbeiten ================= */
+  const ED = () => state.edit === 'zahlen';
+  const edAttr = ed => ' data-action="ed" data-ed="' + esc(ed) + '"';
+  const chevron = () => ED() ? 'edit' : 'chevron_right';
+  function plus(ed, text) { return ED() ? '<div class="actions"><button class="btn-plain"' + edAttr(ed) + '><span class="ms">add</span>' + esc(text) + '</button></div>' : ''; }
+  function editStart() {
+    if (!state.stand) return;
+    state.work = klon(state.stand); state.edit = 'zahlen'; state.fremd = false; state.openMonth = null; haptic(8); render('static');
+  }
+  const geaendert = () => state.work && JSON.stringify(state.work) !== JSON.stringify(state.stand);
+  function editEnde(speichern) {
+    const neu = geaendert(), w = state.work, was = [...new Set(state.log || [])];
+    state.work = null; state.edit = false; state.log = []; LS.del(K_ENTWURF);
+    if (speichern && neu) { commit(w, was.length ? (was.length > 3 ? was.slice(0, 3).join(', ') + ' und mehr' : was.join(', ')) : 'Änderung'); toast('Gespeichert'); }
+    else if (neu) toast('Änderungen verworfen');
+    haptic(8); rebuild(); render('static');
+  }
+  function merken(was) { (state.log = state.log || []).push(was); LS.set(K_ENTWURF, state.work); rebuild(); const y = window.scrollY; render('static'); window.scrollTo(0, y); }
+
+  /* ---------- Formular ---------- */
+  function zahl(t) {
+    let s = String(t == null ? '' : t).replace(/[€\s\u00A0]/g, '').replace(/[−–]/g, '-'); if (!s) return null;
+    if (s.indexOf(',') >= 0) s = s.replace(/\./g, '').replace(',', '.'); else if (/^-?\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, '');
+    return /^-?\d*\.?\d+$/.test(s) || /^-?\d+\.$/.test(s) ? parseFloat(s) : NaN;
+  }
+  const zeig = (v, eurF) => !has(v) ? '' : (eurF ? v.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : v.toLocaleString('de-DE', { maximumFractionDigits: 4 }));
+  let form = null;
+  function openForm(f) {
+    form = f; const g = [[]];
+    f.felder.forEach(x => { if (x.titel) { g.push([]); g[g.length - 1].titel = x.titel; } else g[g.length - 1].push(x); });
+    const feld = x => {
+      const id = 'f_' + x.k, n = '<span class="fl">' + esc(x.l) + (x.h ? '<small>' + esc(x.h) + '</small>' : '') + '</span>';
+      if (x.t === 'an') return '<label class="cell ff">' + n + '<input type="checkbox" class="schalter" id="' + id + '"' + (x.v ? ' checked' : '') + '></label>';
+      if (x.t === 'wahl') return '<label class="cell ff">' + n + '<select id="' + id + '">' + x.o.map(o => { const a = Array.isArray(o) ? o : [o, o]; return '<option value="' + esc(a[0]) + '"' + (a[0] === x.v ? ' selected' : '') + '>' + esc(a[1]) + '</option>'; }).join('') + '</select></label>';
+      if (x.t === 'lang') return '<label class="cell ff lang">' + n + '<textarea id="' + id + '" rows="3">' + esc(x.v || '') + '</textarea></label>';
+      if (x.t === 'datum' || x.t === 'monat') return '<label class="cell ff">' + n + '<input type="' + (x.t === 'datum' ? 'date' : 'month') + '" id="' + id + '" value="' + esc(x.v || '') + '"></label>';
+      if (x.t === 'text') return '<label class="cell ff lang">' + n + '<input type="text" id="' + id + '" value="' + esc(x.v || '') + '" autocomplete="off"' + (x.liste ? ' list="l_' + x.k + '"' : '') + '>' + (x.liste ? '<datalist id="l_' + x.k + '">' + x.liste.map(o => '<option value="' + esc(o) + '">').join('') + '</datalist>' : '') + '</label>';
+      return '<label class="cell ff">' + n + '<input class="zahl" type="text" inputmode="' + (x.minus ? 'text' : 'decimal') + '" enterkeyhint="done" id="' + id + '" value="' + zeig(x.v, x.t === 'eur') + '" placeholder="' + esc(x.p || '–') + '" autocomplete="off"><span class="ein">' + (x.t === 'eur' ? '€' : esc(x.e || '')) + '</span></label>';
+    };
+    openSheet('<h3>' + esc(f.titel) + '</h3>' + (f.meta ? '<div class="meta">' + esc(f.meta) + '</div>' : '') +
+      g.filter(x => x.length).map(x => (x.titel ? secHead(x.titel) : '<div style="height:14px"></div>') + '<div class="group">' + x.map(feld).join('') + '</div>').join('') + (f.extra || '') +
+      '<div class="err" id="fErr"></div><button class="btn-voll" data-action="fsave">' + esc(f.knopf || 'Übernehmen') + '</button>' +
+      (f.weg ? '<button class="btn-voll rot" data-action="fdel">' + esc(f.wegText || 'Löschen') + '</button>' : ''));
+  }
+  function formWerte() {
+    const v = {}; let bad = null;
+    form.felder.forEach(x => {
+      if (x.titel) return; const el = $('#f_' + x.k); el.closest('.ff').classList.remove('falsch');
+      if (x.t === 'an') v[x.k] = el.checked;
+      else if (x.t === 'eur' || x.t === 'zahl') { v[x.k] = zahl(el.value); if (Number.isNaN(v[x.k])) bad = bad || [el, 'Bitte eine Zahl eingeben, zum Beispiel 12,50']; else if (has(x.v) && el.value === zeig(x.v, x.t === 'eur')) v[x.k] = x.v; }
+      else v[x.k] = el.value.trim();
+      if (x.muss && (v[x.k] === '' || v[x.k] === null)) bad = bad || [el, x.l + ' fehlt noch'];
+    });
+    if (bad) { bad[0].closest('.ff').classList.add('falsch'); $('#fErr').textContent = bad[1]; bad[0].focus(); return null; }
+    return v;
+  }
+  function formSave() {
+    const v = formWerte(); if (!v) return; const f = form, err = f.ok(v);
+    if (typeof err === 'string') { $('#fErr').textContent = err; return; }
+    closeSheet(); if (f.fertig) { f.fertig(); return; } if (state.work) merken(f.log || f.titel); else { rebuild(); render('static'); toast('Gespeichert'); }
+  }
+
+  /* ---------- Was lässt sich bearbeiten? ---------- */
+  const naechster = () => Kern.budgetMonat(heute());
+  const teile = [['stunden', 'STUNDEN', 'Stundenlohn'], ['nachb', 'NACHBERECHNUNG', 'Nachberechnung'], ['bonus', 'BONUS', 'Bonus'], ['aushilfe', 'AUSHILFE', 'Aushilfe'], ['kantine', 'KANTINE', 'Kantine'],
+    ['spPrivat', 'SPARKONTO', ''], ['spEin', 'SPARDOSE_EIN', 'rein'], ['spAus', 'SPARDOSE_AUS', 'raus'], ['ruecklage', 'RUECKLAGE', '']];
+  function teilSumme(w, k, konto) { const r = w.termine.filter(t => t.konto === konto && String(t.datum).slice(0, 7) === k && has(t.betrag)); return r.length ? Kern.r2(r.reduce((a, t) => a + t.betrag, 0)) : null; }
+  function teilSetzen(w, k, konto, wert, titel) {
+    if (wert === teilSumme(w, k, konto)) return;
+    const erst = w.termine.find(t => t.konto === konto && String(t.datum).slice(0, 7) === k);
+    w.termine = w.termine.filter(t => t === erst || !(t.konto === konto && String(t.datum).slice(0, 7) === k));
+    if (wert === null) { w.termine = w.termine.filter(t => t !== erst); return; }
+    if (erst) erst.betrag = wert; else w.termine.push({ datum: k + '-01', was: titel, betrag: wert, konto, hinweis: '' });
+  }
+  function jahrDa(w, j) { if (!w.jahre[j]) w.jahre[j] = Kern.monate((((w.jahre[j - 1] || [])[11]) || {}).sparen || null); return w.jahre[j]; }
+  function wertSetzen(liste, neu, gleich) {
+    const da = liste.find(x => x.ab === neu.ab), alt = Kern.gueltig(liste, neu.ab);
+    if (da) Object.assign(da, neu); else if (!alt || !gleich(alt, neu)) liste.push(neu);
+    liste.sort((a, b) => a.ab < b.ab ? -1 : 1);
+  }
+  const verlaufHtml = (liste, txt, art) => liste.length > 1 ? secHead('Verlauf') + '<div class="group">' + liste.map((x, i) => '<div class="cell"><span class="name">ab ' + esc(monatText(x.ab)) + '</span><span class="val">' + esc(txt(x)) + '</span>' +
+    (i ? '<button class="mini" aria-label="Eintrag entfernen" data-action="wertweg" data-ed="' + esc(art + ':' + i) + '"><span class="ms">delete</span></button>' : '') + '</div>').join('') + '</div>' : '';
+  const monatText = k => { const p = k.split('-').map(Number); return MONTHS[p[1] - 1] + ' ' + p[0]; };
+
+  const EDIT = {
+    monat(j, m) {
+      const w = state.work, k = Kern.ym(Number(j), Number(m)), M = jahrDa(w, Number(j))[m], bo = w.termine.find(t => t.konto === 'BRUTTO' && t.datum.slice(0, 7) === k && has(t.betrag));
+      const alt = {}; teile.forEach(t => { alt[t[0]] = teilSumme(w, k, t[1]); });
+      const F = (kk, l, h) => ({ k: kk, l, t: 'eur', v: alt[kk], h }), titel = MONTHS[m] + ' ' + j;
+      openForm({
+        titel, meta: 'Leere Felder bleiben offen', log: titel, felder: [
+          { titel: 'Aufs Konto' }, { k: 'hauptjob', l: 'Hauptjob netto', t: 'eur', v: M.hauptjob }, { k: 'nebenjob', l: 'Nebenjob netto', t: 'eur', v: M.nebenjob },
+          { titel: 'Lohnzettel' }, { k: 'brutto', l: 'Brutto gesamt', t: 'eur', v: bo ? bo.betrag : M.brutto }, F('stunden', 'Stundenlohn'), F('nachb', 'Nachberechnung'), F('bonus', 'Bonus'), F('aushilfe', 'Aushilfe'), F('kantine', 'Kantine'),
+          { titel: 'Sparen' }, { k: 'sparen', l: 'Sparrate im Dauerauftrag', t: 'eur', v: M.sparen }, F('spPrivat', nameOf('privat')), F('spEin', nameOf('dose') + ' rein'), F('spAus', nameOf('dose') + ' raus'), F('ruecklage', nameOf('ruecklage'), 'leer = automatisch'),
+          { titel: 'Sonstiges' }, { k: 'korrektur', l: 'Korrektur auf die Ausgaben', t: 'eur', v: M.korrektur, minus: true }, { k: 'hinweis', l: 'Notiz', t: 'lang', v: M.hinweis }],
+        ok(v) {
+          ['hauptjob', 'nebenjob', 'sparen'].forEach(x => { M[x] = v[x]; }); M.korrektur = v.korrektur || 0; M.hinweis = v.hinweis;
+          if (v.brutto !== (bo ? bo.betrag : M.brutto)) { w.termine = w.termine.filter(t => t !== bo); M.brutto = v.brutto; }
+          teile.forEach(t => teilSetzen(w, k, t[1], v[t[0]], (t[2] && t[2].length > 4 ? t[2] : nameOf(t[0] === 'spPrivat' ? 'privat' : t[0] === 'ruecklage' ? 'ruecklage' : 'dose') + (t[2] ? ' ' + t[2] : '')) + ' ' + titel));
+        }
+      });
+    },
+    fix(i) {
+      const w = state.work, neu = i === 'neu', f = neu ? { id: 'f' + Date.now().toString(36), name: '', kategorie: '', konto: '', typ: 'Ausgabe', status: '', rhythmus: '', werte: [] } : w.fix[i], ab = naechster();
+      const a = Kern.gueltig(f.werte, ab) || f.werte[0] || { betrag: null, ist: null, aktiv: true }, sp = w.termine.find(t => t.konto === 'SPARPLAN' && t.was === f.name);
+      openForm({
+        titel: neu ? 'Neuer Posten' : f.name, log: f.name || 'Fixkosten', felder: [
+          { k: 'betrag', l: 'Betrag pro Monat', t: 'eur', v: a.betrag, muss: true }, { k: 'ab', l: 'Gilt ab', t: 'monat', v: ab, h: 'Monate davor bleiben gleich', muss: true }, { k: 'aktiv', l: 'Aktiv', t: 'an', v: a.aktiv !== false },
+          { k: 'ist', l: 'Kostet laut Vertrag', t: 'eur', v: a.ist, h: 'nur falls anders' },
+          { titel: 'Angaben' }, { k: 'name', l: 'Name', t: 'text', v: f.name, muss: true }, { k: 'typ', l: 'Art', t: 'wahl', v: f.typ, o: ['Ausgabe', 'Eingang'] },
+          { k: 'kategorie', l: 'Kategorie', t: 'text', v: f.kategorie, liste: [...new Set(w.fix.map(x => x.kategorie).filter(Boolean).concat('Wohnen', 'Versicherung', 'Abo', 'Telekommunikation', 'Auto', 'Finanzierung', 'Haustiere', 'Bank', 'Sonstiges'))], muss: true }, { k: 'rhythmus', l: 'Wann', t: 'text', v: f.rhythmus }, { k: 'status', l: 'Notiz', t: 'lang', v: f.status },
+          { titel: 'Sparvorschlag' }, { k: 'ziel', l: 'Mögliche Kosten', t: 'eur', v: sp ? sp.betrag : null }, { k: 'vorschlag', l: 'Vorschlag', t: 'text', v: sp ? sp.hinweis : '' }],
+        extra: neu ? '' : verlaufHtml(f.werte, x => x.aktiv === false ? 'nicht aktiv' : eur(x.betrag), 'fix:' + i),
+        ok(v) {
+          if (v.betrag < 0) return 'Der Betrag darf nicht negativ sein. Für Geld, das reinkommt, wähle „Eingang“.';
+          const altName = f.name; f.name = v.name; f.typ = v.typ; f.kategorie = v.kategorie; f.rhythmus = v.rhythmus; f.status = v.status;
+          wertSetzen(f.werte, { ab: v.ab, betrag: v.betrag, ist: v.ist, aktiv: v.aktiv }, (x, y) => x.betrag === y.betrag && (has(x.ist) ? x.ist : null) === y.ist && (x.aktiv !== false) === y.aktiv);
+          if (neu) w.fix.push(f);
+          const p = w.termine.find(t => t.konto === 'SPARPLAN' && t.was === altName && altName);
+          if (v.ziel === null && !v.vorschlag) { if (p) w.termine = w.termine.filter(t => t !== p); }
+          else if (p) { p.was = v.name; p.betrag = v.ziel; p.hinweis = v.vorschlag; } else w.termine.push({ datum: ab + '-01', was: v.name, betrag: v.ziel, konto: 'SPARPLAN', hinweis: v.vorschlag });
+        },
+        weg: neu ? null : () => { w.fix.splice(i, 1); w.termine = w.termine.filter(t => t !== sp); }, wegText: 'Komplett löschen, auch aus alten Monaten'
+      });
+    },
+    termin(i, konto, vor) {
+      const w = state.work, neu = i === 'neu', t = neu ? { datum: heute(), was: '', betrag: null, konto: konto || '', hinweis: '' } : w.termine[i], art = t.konto;
+      const T = { STEUER_MIETE: ['Rechnung Mietwohnung', 'Was'], STEUER_ARBEIT: ['Kosten für die Arbeit', 'Was'], LOHNSTEUER: ['Lohnsteuerbescheinigung', 'Zeile'], KREDIT_SONDER: ['Sondertilgung', 'Was'], KREDIT_ZWECK: ['Wofür', 'Was'], RUECKZAHLUNG_SONDER: ['Sonderzahlung', 'Was'] }[art] || ['Termin', 'Was'];
+      const eigen = T[0] === 'Termin', fe = [];
+      const vs = vor || (/^KREDIT_/.test(art) && t.was.indexOf(':') > 0 ? t.was.slice(0, t.was.indexOf(':')) : ''), kurz = vs ? t.was.slice(vs.length + 1).trim() : t.was;
+      if (art !== 'KREDIT_SONDER' && art !== 'RUECKZAHLUNG_SONDER') fe.push({ k: 'was', l: T[1], t: 'text', v: kurz, muss: true });
+      fe.push({ k: 'betrag', l: 'Betrag', t: 'eur', v: t.betrag, h: eigen || /ZWECK|STEUER/.test(art) ? 'leer = noch offen' : '' });
+      if (art !== 'LOHNSTEUER' && art !== 'KREDIT_ZWECK') fe.push({ k: 'datum', l: 'Datum', t: 'datum', v: t.datum, muss: true });
+      if (art === 'STEUER_MIETE') fe.push({ k: 'ganz', l: 'Rechnung fürs ganze Haus', t: 'an', v: false, h: 'dann zählt nur der Anteil der Wohnung' });
+      if (art === 'STEUER_ARBEIT') fe.push({ titel: 'Rechenhilfe' }, { k: 'n', l: 'Anzahl', t: 'zahl', v: null, h: 'zum Beispiel Tage' }, { k: 'je', l: 'mal', t: 'eur', v: null }, { titel: 'Angaben' });
+      if (eigen) fe.push({ k: 'konto', l: 'Konto', t: 'text', v: t.konto });
+      fe.push({ k: 'hinweis', l: art === 'LOHNSTEUER' ? 'Formular' : 'Notiz', t: 'lang', v: t.hinweis });
+      openForm({
+        titel: neu ? T[0] + ' eintragen' : T[0], log: kurz || T[0], felder: fe,
+        ok(v) {
+          if ((v.n != null) !== (v.je != null)) return 'Für die Rechenhilfe brauchst du Anzahl und Betrag.';
+          const an = (w.haus || {}).anteil, altH = t.hinweis; if (v.ganz && !has(an)) return 'Trage zuerst im Tab Haus den Anteil der Mietwohnung ein.';
+          if (v.was != null) { t.was = vs ? vs + ': ' + v.was : v.was; form.log = v.was; } else if (!t.was) t.was = (vs ? vs + ': ' : '') + T[0];
+          t.betrag = v.betrag; if (v.datum) t.datum = v.datum; if (eigen) t.konto = v.konto; t.hinweis = v.hinweis;
+          if (v.n != null) { t.betrag = Kern.r2(v.n * v.je); if (!v.hinweis || v.hinweis === altH) t.hinweis = zeig(v.n) + ' × ' + eur(v.je); }
+          if (v.ganz && has(v.betrag)) { const a = an; t.betrag = Kern.r2(v.betrag * a); t.hinweis = [Math.round(a * 100) + ' % von ' + eur(v.betrag), v.hinweis].filter(Boolean).join(', '); }
+          if (neu) w.termine.push(t);
+        },
+        weg: neu ? null : () => { w.termine.splice(i, 1); }
+      });
+    },
+    privat(i) {
+      const w = state.work, neu = i === 'neu', r = neu ? { datum: heute(), was: '', betrag: null } : w.privat[i];
+      openForm({
+        titel: neu ? 'Buchung eintragen' : 'Buchung', meta: nameOf('privat'), log: nameOf('privat'), felder: [
+          { k: 'richtung', l: 'Richtung', t: 'wahl', v: r.betrag < 0 ? 'raus' : 'rein', o: [['rein', 'Kommt rein'], ['raus', 'Geht raus']] }, { k: 'betrag', l: 'Betrag', t: 'eur', v: has(r.betrag) ? Math.abs(r.betrag) : null, muss: true },
+          { k: 'datum', l: 'Datum', t: 'datum', v: r.datum, muss: true }, { k: 'was', l: 'Was', t: 'text', v: r.was, muss: true }].concat(neu ? [{ k: 'gespart', l: 'Neu gespartes Geld', t: 'an', v: false, h: 'zählt beim Sparfortschritt mit' }] : []),
+        ok(v) {
+          r.betrag = Math.abs(v.betrag) * (v.richtung === 'raus' ? -1 : 1); r.datum = v.datum; r.was = v.was; if (neu) w.privat.push(r);
+          if (v.gespart) w.termine.push({ datum: v.datum, was: v.was, betrag: r.betrag, konto: 'SPARKONTO', hinweis: '' });
+        }, weg: neu ? null : () => { w.privat.splice(i, 1); }
+      });
+    },
+    dose() {
+      const w = state.work, d = w.dose || { bar: 0, schuld: 0, hinweis: '' };
+      openForm({ titel: nameOf('dose'), felder: [{ k: 'bar', l: 'Bargeld drin', t: 'eur', v: d.bar }, { k: 'schuld', l: 'Muss ich zurücklegen', t: 'eur', v: d.schuld }, { k: 'hinweis', l: 'Notiz', t: 'lang', v: d.hinweis }],
+        ok(v) { w.dose = { bar: v.bar || 0, schuld: v.schuld || 0, hinweis: v.hinweis }; } });
+    },
+    dosebuchung() {
+      const w = state.work, d = w.dose = w.dose || { bar: 0, schuld: 0, hinweis: '' };
+      openForm({ titel: 'Rein oder raus', meta: nameOf('dose'), log: nameOf('dose'), felder: [{ k: 'richtung', l: 'Richtung', t: 'wahl', v: 'rein', o: [['rein', 'Lege ich rein'], ['raus', 'Nehme ich raus']] }, { k: 'betrag', l: 'Betrag', t: 'eur', v: null, muss: true },
+        { k: 'schuld', l: 'Betrifft Schulden bei der Dose', t: 'an', v: false, h: 'raus: neue Schulden, rein: Schulden zurückgelegt' }, { k: 'datum', l: 'Datum', t: 'datum', v: heute(), muss: true }, { k: 'was', l: 'Notiz', t: 'text', v: '' }],
+        ok(v) {
+          const b = Math.abs(v.betrag), rein = v.richtung === 'rein'; if (!rein && b > d.bar + 0.001) return 'So viel ist nicht drin: ' + eur(d.bar);
+          if (rein && v.schuld && b > d.schuld + 0.001) return 'Offen sind nur ' + eur(d.schuld);
+          d.bar = Kern.r2(d.bar + (rein ? b : -b)); if (v.schuld) { d.schuld = Kern.r2(d.schuld + (rein ? -b : b)); d.hinweis = parseDate(v.datum).toLocaleDateString('de-DE') + ': ' + eur(b) + (rein ? ' zurückgelegt' : ' entnommen') + (v.was ? ', ' + v.was : ''); }
+          w.termine.push({ datum: v.datum, was: v.was || nameOf('dose') + (rein ? ' rein' : ' raus'), betrag: b, konto: rein ? 'SPARDOSE_EIN' : 'SPARDOSE_AUS', hinweis: '' });
+        } });
+    },
+    sparplan() {
+      const w = state.work, s = w.sparplan || {}, rz = w.termine.find(t => t.konto === 'RUECKZAHLUNG');
+      openForm({ titel: 'Sparplan', felder: [{ k: 'rate', l: 'Sparen pro Monat', t: 'eur', v: s.rate }, { k: 'reparaturen', l: 'davon Reparaturen', t: 'eur', v: s.reparaturen }, { k: 'rueck', l: 'davon Rückzahlung', t: 'eur', v: rz ? rz.betrag : null, h: 'der Rest zählt als weitere Rücklage' },
+        { k: 'start', l: 'Rückzahlung ab', t: 'monat', v: rz ? rz.datum.slice(0, 7) : naechster() }, { titel: 'Zurückzuzahlen' }, { k: 'entnahme', l: 'Entnommen', t: 'eur', v: s.entnahme }, { k: 'pausiert', l: 'Ausgefallene Raten', t: 'eur', v: s.pausiert }],
+        ok(v) {
+          if ((v.reparaturen || 0) + (v.rueck || 0) > (v.rate || 0) + 0.001) return 'Reparaturen und Rückzahlung sind zusammen höher als die Sparrate.';
+          w.sparplan = Object.assign({}, s, { rate: v.rate, reparaturen: v.reparaturen || 0, entnahme: v.entnahme || 0, pausiert: v.pausiert || 0 });
+          const n = naechster(); Object.keys(w.jahre).forEach(j => w.jahre[j].forEach((m, i) => { if (v.rate !== s.rate && Kern.ym(j, i) >= n) m.sparen = v.rate; }));
+          if (v.rueck) { if (rz) { rz.betrag = v.rueck; rz.datum = (v.start || n) + '-01'; } else w.termine.push({ datum: (v.start || n) + '-01', was: 'Rückzahlung', betrag: v.rueck, konto: 'RUECKZAHLUNG', hinweis: '' }); } else if (rz) w.termine = w.termine.filter(t => t !== rz);
+        } });
+    },
+    miete() {
+      const w = state.work, H = w.haus = w.haus || { anteil: null, nkJahr: Number(naechster().slice(0, 4)), miete: [], nkPosten: [] }, ab = naechster(), a = Kern.gueltig(H.miete, ab) || {};
+      openForm({ titel: 'Miete', felder: [{ k: 'kalt', l: 'Kaltmiete', t: 'eur', v: a.kalt }, { k: 'nk', l: 'Nebenkosten', t: 'eur', v: a.nk }, { k: 'ab', l: 'Gilt ab', t: 'monat', v: ab, h: 'Monate davor bleiben gleich', muss: true },
+        { titel: 'Nebenkostenabrechnung' }, { k: 'anteil', l: 'Anteil der Mietwohnung', t: 'zahl', e: '%', v: has(H.anteil) ? Kern.r2(H.anteil * 100) : null }, { k: 'jahr', l: 'Jahr', t: 'zahl', v: null, p: String(H.nkJahr) }],
+        extra: verlaufHtml(H.miete, x => eur((x.kalt || 0) + (x.nk || 0)), 'miete:0'),
+        ok(v) {
+          if (v.anteil !== null && (v.anteil < 0 || v.anteil > 100)) return 'Der Anteil muss zwischen 0 und 100 % liegen.'; if (v.jahr !== null && (v.jahr < 2000 || v.jahr > 2100)) return 'Bitte ein Jahr wie 2027 eingeben.';
+          wertSetzen(H.miete, { ab: v.ab, kalt: v.kalt || 0, nk: v.nk || 0 }, (x, y) => x.kalt === y.kalt && x.nk === y.nk); H.anteil = v.anteil === null ? null : v.anteil / 100; if (v.jahr) H.nkJahr = Math.round(v.jahr);
+        } });
+    },
+    nk(i) {
+      const w = state.work, neu = i === 'neu', p = neu ? { name: '', jahr: null, hinweis: '' } : w.haus.nkPosten[i], auto = ((state.data.haus.nk || {}).items || [])[i];
+      openForm({ titel: neu ? 'Neue Kostenart' : p.name, log: p.name || 'Nebenkosten', felder: [{ k: 'jahr', l: 'Kosten im Jahr', t: 'eur', v: p.jahr, p: p.fix && auto && has(auto.jahr) ? zeig(auto.jahr, true) : '–', h: p.fix ? 'leer = automatisch aus den Fixkosten' : 'leer = noch offen' }, { k: 'name', l: 'Name', t: 'text', v: p.name, muss: true }, { k: 'hinweis', l: 'Notiz', t: 'lang', v: p.hinweis }],
+        ok(v) { p.jahr = v.jahr; p.name = v.name; p.hinweis = v.hinweis; if (neu) { w.haus = w.haus || { anteil: null, nkJahr: Number(naechster().slice(0, 4)), miete: [], nkPosten: [] }; w.haus.nkPosten.push(p); } }, weg: neu ? null : () => { w.haus.nkPosten.splice(i, 1); } });
+    },
+    steuerhaus(j, i) {
+      const w = state.work, neu = i === 'neu', L = (w.steuer[j] = w.steuer[j] || { haus: [] }).haus, p = neu ? { name: '', gesamt: null, anteil: (w.haus || {}).anteil, hinweis: '' } : L[i];
+      openForm({ titel: neu ? 'Laufende Kosten' : p.name, meta: 'Steuer ' + j, log: 'Steuer ' + j, felder: [{ k: 'gesamt', l: 'Kosten im Jahr', t: 'eur', v: p.gesamt, h: 'voller Betrag, leer = noch offen' }, { k: 'anteil', l: 'Anteil der Mietwohnung', t: 'zahl', e: '%', v: has(p.anteil) ? Kern.r2(p.anteil * 100) : 100 }, { k: 'name', l: 'Name', t: 'text', v: p.name, muss: true }, { k: 'hinweis', l: 'Notiz', t: 'lang', v: p.hinweis }],
+        ok(v) { if (v.gesamt !== p.gesamt) delete p.nurText; p.gesamt = v.gesamt; p.anteil = (v.anteil === null ? 100 : v.anteil) / 100; p.name = v.name; p.hinweis = v.hinweis; if (neu) L.push(p); }, weg: neu ? null : () => { L.splice(i, 1); } });
+    },
+    steuerjahr() {
+      const w = state.work, da = Object.keys(w.steuer).map(Number), n = da.length ? Math.max(...da) + 1 : Number(heute().slice(0, 4));
+      openForm({ titel: 'Neues Steuerjahr', felder: [{ k: 'j', l: 'Jahr', t: 'zahl', v: null, p: String(n) }, { k: 'kopie', l: 'Kostenarten übernehmen', t: 'an', v: true, h: 'ohne Beträge' }],
+        ok(v) { const j = v.j || n; if (j < 2000 || j > 2100) return 'Bitte ein Jahr wie 2027 eingeben.'; if (w.steuer[j]) return j + ' gibt es schon.'; const l = da.length ? w.steuer[Math.max(...da)].haus : []; w.steuer[j] = { haus: v.kopie ? l.map(x => ({ name: x.name, gesamt: null, anteil: x.anteil, hinweis: '' })) : [] }; state.taxYear = j; } });
+    },
+    kredit(i) {
+      const w = state.work, neu = i === 'neu', k = neu ? null : kredite()[i], b = neu ? { datum: heute(), was: '', betrag: null, konto: 'KREDIT', hinweis: '' } : w.termine[k.base.nr];
+      const alle = w.termine.filter(t => t.konto === 'KREDIT').length, mein = x => /^KREDIT_/.test(x.konto || '') && !neu && (x.was.indexOf(':') > 0 ? x.was.slice(0, x.was.indexOf(':')).trim() === b.was.trim() : alle === 1);
+      const sub = c => w.termine.find(x => x.konto === c && mein(x)), z = sub('KREDIT_REST'), zb = sub('KREDIT_ZINSBINDUNG'), lz = sub('KREDIT_LAUFZEIT'), ra = sub('KREDIT_RATE'), zi = sub('KREDIT_ZINS');
+      const done = /abbezahlt/i.test(b.hinweis || ''), ohne = String(b.hinweis || '').replace(/^ABBEZAHLT\s*[–-]\s*/i, '');
+      const listen = neu ? '' : ['KREDIT_SONDER', 'KREDIT_ZWECK'].map(c => { const l = w.termine.map((t, n) => [t, n]).filter(x => x[0].konto === c && mein(x[0])); return secHead(c === 'KREDIT_SONDER' ? 'Sondertilgungen' : 'Wofür') + '<div class="group">' + l.map(x => '<button class="cell"' + edAttr('termin:' + x[1]) + '><span class="name">' + esc(c === 'KREDIT_SONDER' ? parseDate(x[0].datum).toLocaleDateString('de-DE') : x[0].was.replace(/^[^:]*:\s*/, '')) + '</span><span class="val">' + esc(eur(x[0].betrag)) + '</span><span class="ms chev">edit</span></button>').join('') +
+        '<button class="cell" style="color:var(--blue)"' + edAttr('termin:neu:' + c + ':' + b.was.trim()) + '>Hinzufügen</button></div>'; }).join('');
+      openForm({
+        titel: neu ? 'Neuer Kredit' : b.was, log: b.was || 'Kredit', felder: [{ k: 'name', l: 'Name', t: 'text', v: b.was, muss: true }, { k: 'summe', l: 'Kreditbetrag', t: 'eur', v: b.betrag }, { k: 'rate', l: 'Monatliche Rate', t: 'eur', v: ra ? ra.betrag : null, h: 'leer = wird berechnet' }, { k: 'zins', l: 'Zinssatz im Jahr', t: 'zahl', e: '%', v: k ? k.zins : null }, { k: 'n', l: 'Laufzeit', t: 'zahl', e: 'Monate', v: lz ? lz.betrag : null },
+          { k: 'start', l: 'Erste Rate', t: 'datum', v: b.datum, muss: true }, { k: 'zb', l: 'Zinsbindung bis', t: 'datum', v: zb ? zb.datum : '' }, { k: 'done', l: 'Abbezahlt', t: 'an', v: done },
+          { titel: 'Kontostand laut Bank' }, { k: 'rest', l: 'Restschuld', t: 'eur', v: z ? z.betrag : null, h: 'leer = wird berechnet' }, { k: 'restd', l: 'Stand vom', t: 'datum', v: z ? z.datum : '' }, { k: 'hinweis', l: 'Notiz', t: 'lang', v: ohne }],
+        extra: listen,
+        ok(v) {
+          if (v.rest !== null && !v.restd) return 'Bitte noch eintragen, von welchem Tag die Restschuld ist.';
+          if (w.termine.some(t => t.konto === 'KREDIT' && t !== b && t.was.trim() === v.name)) return 'Es gibt schon einen Kredit mit diesem Namen.'; if (v.name.indexOf(':') >= 0) return 'Bitte keinen Doppelpunkt im Namen.';
+          const meine = w.termine.filter(mein), rest = x => x.was.indexOf(':') > 0 ? x.was.slice(x.was.indexOf(':') + 1).trim() : x.was;
+          meine.forEach(x => { x.was = v.name + ': ' + rest(x); });
+          const setz = (c, row, wert, datum, titel) => { const leer = c === 'KREDIT_ZINSBINDUNG' ? !datum : wert === null; if (leer) { if (row) w.termine = w.termine.filter(t => t !== row); return; } if (row) { if (row.betrag !== wert || row.datum !== datum) { row.betrag = wert; row.datum = datum; row.was = v.name + ': ' + titel; row.hinweis = ''; } } else w.termine.push({ datum, was: v.name + ': ' + titel, betrag: wert, konto: c, hinweis: '' }); };
+          b.was = v.name; b.betrag = v.summe; b.datum = v.start; b.hinweis = (v.done ? 'ABBEZAHLT – ' : '') + v.hinweis; if (neu) w.termine.push(b);
+          setz('KREDIT_RATE', ra, v.rate, ra ? ra.datum : v.start, 'Monatliche Rate'); setz('KREDIT_LAUFZEIT', lz, v.n, lz ? lz.datum : v.start, 'Laufzeit (Monate)');
+          if (!k || v.zins !== k.zins) setz('KREDIT_ZINS', zi, v.zins, zi ? zi.datum : v.start, 'Sollzins ' + zeig(v.zins) + ' % p. a.');
+          setz('KREDIT_REST', z, v.rest, v.restd, 'Restschuld'); setz('KREDIT_ZINSBINDUNG', zb, null, v.zb, 'Ende der Zinsbindung');
+        },
+        weg: neu ? null : () => { w.termine = w.termine.filter(t => t !== b && !mein(t)); }
+      });
+    },
+    wechsel() {
+      openForm({ titel: 'Neuer Monat beginnt', meta: 'Kommt dein Lohn Ende des Monats, zählt er schon für den nächsten.', felder: [{ k: 'w', l: 'Beginnt', t: 'wahl', v: String(Kern.wechsel()), o: WECHSEL }],
+        ok(v) { const w = Number(v.w); if (state.work) { state.work.einst.wechsel = w; return; } const neu = klon(state.stand); neu.einst.wechsel = w; commit(neu, 'Monatsbeginn'); } });
+    },
+    namen() {
+      const n = cur().namen;
+      openForm({ titel: 'Namen der Sparkonten', felder: [{ k: 'privat', l: 'Sparkonto bei der Bank', t: 'text', v: n.privat, muss: true }, { k: 'ruecklage', l: 'Konto für Rücklagen', t: 'text', v: n.ruecklage, muss: true }, { k: 'dose', l: 'Bargeld', t: 'text', v: n.dose, muss: true }], ok(v) { if (state.work) { Object.assign(state.work.namen, v); return; } const neu = klon(state.stand); Object.assign(neu.namen, v); commit(neu, 'Namen'); } });
+    }
+  };
+  function edOeffnen(ed) { const p = ed.split(':'), f = EDIT[p[0]]; if (f) { haptic(5); f(...p.slice(1).map(x => /^\d+$/.test(x) ? Number(x) : x)); } }
+  function wertWeg(ed) {
+    const p = ed.split(':'), l = p[0] === 'fix' ? state.work.fix[p[1]].werte : state.work.haus.miete, i = Number(p[p.length - 1]);
+    l.splice(i, 1); closeSheet(); merken('Verlauf geändert');
+  }
+
+  /* ================= Fenster anordnen ================= */
+  let blocks = [];
+  function blk(id, name, html) { if (html) blocks.push({ id, name, html }); return ''; }
+  function geordnet(tab) {
+    const e = (cur() || {}).einst || {}, o = (e.order || {})[tab] || [], pos = x => { const i = o.indexOf(x.id); return i < 0 ? null : i; };
+    const l = blocks.map((b, i) => ({ b, i })), bekannt = l.filter(x => pos(x.b) !== null).sort((x, y) => pos(x.b) - pos(y.b)), out = bekannt.map(x => x.b);
+    // Neue Fenster kommen hinter ihren bisherigen Vorgänger
+    l.filter(x => pos(x.b) === null).forEach(x => { const vor = x.i > 0 ? out.indexOf(blocks[x.i - 1]) : -1; out.splice(vor + 1, 0, x.b); });
+    return out;
+  }
+  const ausBlende = tab => ((((cur() || {}).einst || {}).aus || {})[tab]) || [];
+  function blockHtml(tab) {
+    const aus = ausBlende(tab), l = geordnet(tab);
+    if (state.edit === 'ordnen') return l.length ? '<div class="sec-f" style="margin:0 4px 10px">Am Griff ziehen zum Verschieben. Mit dem Auge blendest du ein Fenster aus.</div><div class="group glass" id="ordnen">' + l.map(b => '<div class="cell ord' + (aus.includes(b.id) ? ' weg' : '') + '" data-b="' + esc(b.id) + '"><span class="ms griff">drag_indicator</span><span class="name">' + esc(b.name) + '</span><button class="mini" data-action="auge" data-b="' + esc(b.id) + '" aria-label="' + (aus.includes(b.id) ? 'Einblenden' : 'Ausblenden') + '"><span class="ms line">' + (aus.includes(b.id) ? 'visibility_off' : 'visibility') + '</span></button></div>').join('') + '</div>' : '<div class="sec-f">Hier gibt es nichts zu verschieben.</div>';
+    const da = l.filter(b => ED() || !aus.includes(b.id));
+    return da.map(b => '<div class="blk">' + b.html + '</div>').join('') || (l.length ? '<div class="center-state"><span class="ms">visibility_off</span><h2>Alles ausgeblendet</h2><p>Über „Bearbeiten“ und „Anordnen“ holst du Fenster zurück.</p></div>' : '');
+  }
+  function editLeiste() {
+    if (!state.edit) return '';
+    const n = state.edit === 'ordnen' ? 1 : 0;
+    return '<div class="segmented glass refract" data-lg="cap" data-n="2" data-sel="' + n + '"><span class="thumb"></span><button data-action="modus" data-v="zahlen" class="' + (n ? '' : 'on') + '">Zahlen</button><button data-action="modus" data-v="ordnen" class="' + (n ? 'on' : '') + '">Anordnen</button></div>';
+  }
+  let zug = null;
+  document.addEventListener('pointerdown', e => {
+    const g = e.target.closest('.griff'); if (!g) return; e.preventDefault();
+    const row = g.closest('.ord'), rows = [...row.parentNode.children];
+    zug = { row, rows, von: rows.indexOf(row), nach: rows.indexOf(row), y: e.pageY, h: row.offsetHeight }; row.classList.add('zieht'); haptic(10);
+    try { g.setPointerCapture(e.pointerId); } catch (x) {}
+  });
+  document.addEventListener('pointermove', e => {
+    if (!zug) return; const dy = e.pageY - zug.y; zug.row.style.transform = 'translateY(' + dy + 'px)';
+    const n = Math.max(0, Math.min(zug.rows.length - 1, zug.von + Math.round(dy / zug.h)));
+    if (n !== zug.nach) { zug.nach = n; haptic(4); }
+    zug.rows.forEach((r, i) => { if (r !== zug.row) r.style.transform = 'translateY(' + (i > zug.von && i <= n ? -zug.h : i < zug.von && i >= n ? zug.h : 0) + 'px)'; });
+  });
+  const zugEnde = () => {
+    if (!zug) return; const z = zug; zug = null; const ids = z.rows.map(r => r.dataset.b); ids.splice(z.nach, 0, ids.splice(z.von, 1)[0]);
+    if (z.von !== z.nach) { state.work.einst.order[state.tab] = ids; merken('Anordnung'); } else z.rows.forEach(r => { r.style.transform = ''; r.classList.remove('zieht'); });
+  };
+  document.addEventListener('pointerup', zugEnde); document.addEventListener('pointercancel', zugEnde);
+
+  /* ================= Einstellungen ================= */
+  const TABS = [['home', 'home', 'Übersicht'], ['monate', 'payments', 'Einkommen'], ['fix', 'receipt_long', 'Fixkosten'], ['sparen', 'savings', 'Sparen'], ['kredite', 'account_balance', 'Kredite'], ['haus', 'cottage', 'Haus'], ['steuer', 'calculate', 'Steuer'], ['einst', 'settings', 'Einstellungen']];
+  const tabAn = t => t === 'home' || t === 'einst' || ((((cur() || {}).einst || {}).tabs || {})[t] !== false);
+  const tabsDa = () => TABS.filter(t => tabAn(t[0]));
+  function tabLeiste() {
+    const sig = tabsDa().map(t => t[0]).join(), el = $('#tabs'); if (el.dataset.sig === sig) return; el.dataset.sig = sig;
+    el.querySelectorAll('button').forEach(b => b.remove());
+    el.insertAdjacentHTML('beforeend', tabsDa().map(t => '<button data-tab="' + t[0] + '"><span class="ms">' + t[1] + '</span>' + t[2] + '</button>').join(''));
+    lensTab = null;
+  }
+  function syncZeile() {
+    const S = { lokal: ['install_mobile', 'var(--orange)', 'Nur auf diesem Gerät gespeichert'], falsch: ['key', 'var(--red)', 'Der Schlüssel passt nicht'], ok: ['cloud_done', 'var(--green)', 'In Google Drive gesichert'], laedt: ['cloud_upload', 'var(--blue)', 'Wird gerade gesichert'], offen: ['cloud_upload', 'var(--orange)', 'Noch nicht in Google Drive'], netz: ['cloud_off', 'var(--gray)', 'Google Drive nicht erreichbar'], alt: ['cloud_off', 'var(--orange)', 'Speicher noch nicht eingerichtet'], start: ['cloud_upload', 'var(--gray)', 'Wird geprüft'] }[sync.status];
+    return '<div class="cell" id="syncStatus">' + tile(S[0], S[1]) + '<span class="two"><span class="t" style="display:block;white-space:normal">' + S[2] + '</span><span class="s" style="display:block;white-space:normal">Stand vom ' + esc(standZeit(sync.zeit)) + '</span></span>' + (sync.offen && !sync.laeuft && verb() ? '<button class="btn-plain" data-action="sichern">Sichern</button>' : '') + '</div>';
+  }
+  function viewEinst() {
+    const B = document.querySelector('meta[name="app-build"]').content;
+    let h = secHead('Speicher') + '<div class="group glass icons">' + syncZeile() +
+      '<button class="cell" data-action="staende">' + tile('history', 'var(--blue)') + '<span class="name">Alte Stände</span><span class="ms chev">chevron_right</span></button>' +
+      '<button class="cell" data-action="verbinden">' + tile('link', 'var(--green)') + '<span class="name">' + (verb() ? 'Verbindung ändern' : 'Google Drive verbinden') + '</span><span class="ms chev">chevron_right</span></button>' +
+      (verb() ? '<button class="cell" data-action="verbkopie">' + tile('content_copy', 'var(--gray)') + '<span class="name">Zweites Gerät verbinden</span><span class="ms chev">chevron_right</span></button>' : '') + '</div>' +
+      '<div class="sec-f">' + (verb() ? 'Jede Änderung wird ein neuer Stand, auf dem Handy und in deinem Google Drive. Alte Stände werden nie überschrieben.' : 'Geht das Gerät verloren, sind auch die Zahlen weg. Mit Google Drive sind sie zusätzlich gesichert.') + '</div>';
+    h += secHead('Bereiche') + '<div class="group glass icons">' + TABS.filter(t => t[0] !== 'home' && t[0] !== 'einst').map(t => '<label class="cell">' + tile(t[1], 'var(--indigo)') + '<span class="name">' + t[2] + '</span><input type="checkbox" class="schalter" data-tabschalter="' + t[0] + '"' + (tabAn(t[0]) ? ' checked' : '') + '></label>').join('') + '</div><div class="sec-f">Ausschalten blendet einen Bereich nur aus. Seine Zahlen bleiben gespeichert.</div>';
+    h += secHead('App') + '<div class="group glass">' + '<button class="cell" data-action="namen"><span class="name">Namen der Sparkonten</span><span class="ms chev">chevron_right</span></button>' + '<button class="cell" data-action="wechsel"><span class="name">Neuer Monat beginnt</span><span class="val">am ' + Kern.wechsel() + '.</span><span class="ms chev">chevron_right</span></button>' + cellText('Version', B) + '</div>';
+    return h.replace('sec-h"', 'sec-h" style="margin-top:4px"');
+  }
+  let einstT = null;
+  function einstellen(tab, an) {
+    if (state.work) { state.work.einst.tabs[tab] = an; merken('Bereiche'); return; }
+    const neu = klon(state.stand); neu.einst.tabs[tab] = an; const vorher = state.stand;
+    if (!einstT) state.vorEinst = vorher; state.stand = neu; render('static');
+    clearTimeout(einstT); einstT = setTimeout(() => { einstT = null; const ziel = state.stand; state.stand = state.vorEinst; commit(ziel, 'Bereiche'); render('static'); }, 1200);
+  }
+  function sheetStaende() {
+    const lokal = LS.get(K_HIST) || []; state.staende = lokal.map(x => ({ zeit: x.zeit, info: x.info, stand: x.stand, ort: 'Handy' }));
+    const zeichne = (fuss) => {
+      const l = state.staende;
+      return '<h3>Alte Stände</h3><div class="meta" style="margin-bottom:14px">Antippen zum Ansehen und Zurückholen</div><div class="group">' + cellText('Jetzt', standZeit(sync.zeit) + (sync.info ? ', ' + sync.info : '')) + l.map((x, i) => '<button class="cell" data-action="stand" data-i="' + i + '"><span class="two"><span class="t" style="display:block">' + esc(standZeit(x.zeit)) + '</span><span class="s" style="display:block">' + esc([x.info, x.ort].filter(Boolean).join(' · ')) + '</span></span><span class="ms chev">chevron_right</span></button>').join('') + '</div><div class="sec-f" id="stFuss">' + fuss + '</div>';
+    };
+    openSheet(zeichne('Google Drive wird abgefragt …'));
+    dienst('list').then(j => {
+      const da = new Set(j.liste.map(x => x.zeit)); state.staende = j.liste.filter(x => x.id !== sync.id).map(x => ({ zeit: x.zeit, info: x.info, id: x.id, ort: 'Google Drive' })).concat(state.staende.filter(x => !da.has(x.zeit))).sort((a, b) => a.zeit < b.zeit ? 1 : -1);
+      if ($('#stFuss')) openSheet(zeichne(j.mehr ? 'Es werden die neuesten 200 Stände gezeigt. Ältere liegen im Ordner „Meine Finanzen“ in deinem Google Drive.' : 'Alle Stände liegen im Ordner „Meine Finanzen“ in deinem Google Drive.'));
+    }).catch(() => { const f = $('#stFuss'); if (f) f.textContent = 'Google Drive ist gerade nicht erreichbar. Hier siehst du nur die Stände auf diesem Handy.'; if (f && !verb()) f.textContent = 'Das sind die letzten Stände auf diesem Gerät. Mit Google Drive bleiben alle erhalten.'; });
+  }
+  function sheetStand(i) {
+    const x = state.staende[i];
+    const zeig2 = s => {
+      state.zurueck = { stand: s, zeit: x.zeit }; const d = Kern.build(s, heute(), ''), bm = Kern.budgetMonat(heute()).split('-').map(Number), Y = d.years.find(y => y.year === bm[0]), m = Y && Y.months[bm[1] - 1];
+      openSheet('<h3>Stand vom ' + esc(standZeit(x.zeit)) + '</h3><div class="meta" style="margin-bottom:14px">' + esc(x.info || '') + '</div><div class="group">' + cell('Fixkosten im Monat', d.fixSummen.ausgaben) + (m ? cell('Dauerauftrag ' + MONTHS[bm[1] - 1], m.ueberweisung) : '') + (d.privat ? cell((s.namen || {}).privat || 'Sparkonto', d.privat.stand) : '') + cellText('Einträge', String(s.termine.length + s.fix.length + s.privat.length)) + '</div><button class="btn-voll" data-action="zurueckholen">Diesen Stand zurückholen</button><div class="sec-f">Der jetzige Stand bleibt erhalten, du kannst also jederzeit wieder vor.</div>');
+    };
+    if (x.stand) return zeig2(x.stand);
+    openSheet('<h3>Stand wird geladen …</h3><div style="height:60px"></div>');
+    dienst('get', { id: x.id }).then(j => zeig2(j.stand)).catch(e => openSheet('<h3>Nicht geladen</h3><div class="meta">' + esc(e.message) + '</div>'));
+  }
+
+  /* ================= Sheet ================= */
+  function openSheet(html) {
+    const sh = $('#sheet');
+    sh.innerHTML = '<div class="grabber"></div><button class="close press" data-action="close" aria-label="Schließen"><span class="ms">close</span></button>' + html;
+    sh.scrollTop = 0; sh.style.transform = '';
+    const app = $('#app'); app.style.transformOrigin = '50% ' + (window.scrollY + window.innerHeight / 2) + 'px';
+    document.body.classList.add('sheet-open');
+    $('#scrim').classList.add('show'); sh.classList.add('show');
+    haptic(6);
+  }
+  function closeSheet() {
+    const sh = $('#sheet');
+    document.body.classList.remove('sheet-open');
+    $('#scrim').classList.remove('show'); sh.classList.remove('show'); sh.style.transform = '';
+  }
+
+  function sheetFix(x) {
+    const inc = x.typ === 'Eingang'; const c = catOf(x.kategorie);
+    return '<div class="head">' + tile(c[0], inc ? 'var(--green)' : c[1]) + '<div><h3>' + esc(x.name) + '</h3><div class="meta">' + esc(x.kategorie) + '</div></div></div>' +
+      '<div class="amount">' + (inc ? '+ ' : '') + esc(eur(x.betrag)) + '<small> pro Monat</small></div>' +
+      '<div class="group">' + cellText('Rhythmus', x.rhythmus || '–') + cellText('Konto', x.konto || 'Fixkostenkonto') +
+      cellText('Art', inc ? 'Eingang' : 'Ausgabe') + '</div>' +
+      (has(x.ist) && Math.abs(x.ist - x.betrag) > 0.005 ? '<div class="group" style="margin-top:12px">' + cell('Ich zahle', x.betrag) + cell('Kostet laut Vertrag', x.ist) +
+        cell('Puffer pro Monat', x.betrag - x.ist) + cell('Puffer pro Jahr', (x.betrag - x.ist) * 12) + '</div>' : '') +
+      (x.status ? '<div class="note"><span class="ms">info</span><div>' + esc(x.status) + '</div></div>' : '');
+  }
+  function sheetTermin(t) {
+    const dd = daysBetween(state.data.today, t.datum);
+    return '<span class="pill ' + (dd <= 7 ? 'orange' : 'blue') + '" style="margin-top:10px"><span class="ms">event</span>' + esc(inDays(dd)) + '</span>' +
+      '<h3>' + esc(t.was) + '</h3><div class="meta">' + esc(weekday.format(parseDate(t.datum))) + '</div>' +
+      (has(t.betrag) ? '<div class="amount">' + esc(eur(t.betrag)) + '</div>' : '<div style="height:16px"></div>') +
+      (t.konto ? '<div class="group">' + cellText('Konto', t.konto) + '</div>' : '') +
+      (t.hinweis ? '<div class="note"><span class="ms">info</span><div>' + esc(t.hinweis) + '</div></div>' : '');
+  }
+  function sheetAllTermine() {
+    const up = upcoming(); const all = state.data.termine;
+    return '<h3>Alle Termine</h3><div class="meta" style="margin-bottom:14px">' + up.length + ' stehen an</div><div class="group" style="--sep-l:72px">' +
+      up.map(t => termItem(t, all.indexOf(t))).join('') + '</div>';
+  }
+
+  /* ================= Liquid Glass: Lichtbrechung ================= */
+  // Erzeugt pro Glas-Element eine Verschiebungskarte: am Rand wird der Hintergrund wie durch eine Linse gebogen.
+  const LG = /Chrome\//.test(navigator.userAgent) && !/iPhone|iPad|Mac OS X/.test(navigator.userAgent) && window.CSS && CSS.supports('backdrop-filter', 'blur(1px)');
+  if (LG) document.documentElement.classList.add('lg-on');
+  let lgSeq = 0;
+  function lgMap(w, h, r, bezel) {
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    const ctx = c.getContext('2d'); const img = ctx.createImageData(w, h); const D = img.data;
+    const cx = w / 2, cy = h / 2;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const px = x + .5 - cx, py = y + .5 - cy;
+      const qx = Math.abs(px) - (cx - r), qy = Math.abs(py) - (cy - r);
+      const ox = Math.max(qx, 0), oy = Math.max(qy, 0);
+      const sd = Math.hypot(ox, oy) + Math.min(Math.max(qx, qy), 0) - r;
+      const dist = -sd; let dx = 0, dy = 0;
+      if (dist >= 0 && dist < bezel) {
+        let nx, ny;
+        if (qx > 0 && qy > 0) { const l = Math.hypot(qx, qy) || 1; nx = qx / l * Math.sign(px); ny = qy / l * Math.sign(py); }
+        else if (qx > qy) { nx = Math.sign(px); ny = 0; } else { nx = 0; ny = Math.sign(py); }
+        const t = 1 - dist / bezel; const mag = t * t * (3 - 2 * t);
+        dx = -nx * mag; dy = -ny * mag;
+      }
+      const k = (y * w + x) * 4;
+      D[k] = 128 + dx * 127; D[k + 1] = 128 + dy * 127; D[k + 2] = 128; D[k + 3] = 255;
+    }
+    ctx.putImageData(img, 0, 0); return c.toDataURL();
+  }
+  const lgCache = new Map();
+  function applyGlass(el) {
+    if (!LG) return;
+    const w = Math.round(el.offsetWidth), h = Math.round(el.offsetHeight);
+    if (!w || !h) return;
+    const r = Math.min(parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0, h / 2, w / 2);
+    const key = w + 'x' + h + 'r' + Math.round(r);
+    if (el.dataset.lgKey === key) return;
+    let id = lgCache.get(key);
+    if (!id) {
+      id = 'lg' + (++lgSeq);
+      const bezel = Math.min(h * .42, 22); const scale = Math.min(h * .6, 34);
+      const ns = 'http://www.w3.org/2000/svg';
+      const f = document.createElementNS(ns, 'filter');
+      f.setAttribute('id', id); f.setAttribute('x', '0'); f.setAttribute('y', '0'); f.setAttribute('width', w); f.setAttribute('height', h);
+      f.setAttribute('filterUnits', 'userSpaceOnUse'); f.setAttribute('primitiveUnits', 'userSpaceOnUse'); f.setAttribute('color-interpolation-filters', 'sRGB');
+      const im = document.createElementNS(ns, 'feImage');
+      im.setAttribute('href', lgMap(w, h, r, bezel)); im.setAttribute('x', '0'); im.setAttribute('y', '0'); im.setAttribute('width', w); im.setAttribute('height', h);
+      im.setAttribute('preserveAspectRatio', 'none'); im.setAttribute('result', 'map');
+      const dm = document.createElementNS(ns, 'feDisplacementMap');
+      dm.setAttribute('in', 'SourceGraphic'); dm.setAttribute('in2', 'map'); dm.setAttribute('scale', scale);
+      dm.setAttribute('xChannelSelector', 'R'); dm.setAttribute('yChannelSelector', 'G');
+      f.appendChild(im); f.appendChild(dm); $('#lgDefs').appendChild(f);
+      lgCache.set(key, id);
+    }
+    el.dataset.lgKey = key;
+    el.style.setProperty('--lg-filter', 'blur(3px) url(#' + id + ') blur(.6px)');
+  }
+  function refreshGlass() { if (!LG) return; requestAnimationFrame(() => document.querySelectorAll('.glass.refract').forEach(applyGlass)); }
+  window.addEventListener('resize', () => { refreshGlass(); moveLens(true); placeThumbs(); });
+
+  /* ================= Tab-Linse & Segment-Schieber ================= */
+  let lensTab = null;
+  function moveLens(instant) {
+    const bar = $('#tabbarGlass'); const lens = $('#lens');
+    const b = bar.querySelector('button[data-tab="' + state.tab + '"]'); if (!b) return;
+    if (instant) lens.style.transition = 'none';
+    lens.style.width = b.offsetWidth + 'px';
+    lens.style.transform = 'translateX(' + b.offsetLeft + 'px)';
+    const tb = $('#tabs'); if (tb.scrollWidth > tb.clientWidth) tb.scrollTo({ left: b.offsetLeft - (tb.clientWidth - b.offsetWidth) / 2, behavior: instant ? 'auto' : 'smooth' });
+    if (lensTab && lensTab !== state.tab && !instant) { lens.classList.remove('squish'); void lens.offsetWidth; lens.classList.add('squish'); }
+    lensTab = state.tab;
+    if (instant) { void lens.offsetWidth; lens.style.transition = ''; }
+  }
+  function placeThumbs() {
+    document.querySelectorAll('.segmented').forEach(s => {
+      const n = Number(s.dataset.n) || 1, sel = Number(s.dataset.sel) || 0; const th = s.querySelector('.thumb');
+      const w = (s.clientWidth - 6) / n; th.style.width = w + 'px'; th.style.transform = 'translateX(' + (w * sel) + 'px)';
+    });
+  }
+
+  /* ================= Ereignisse ================= */
+  document.addEventListener('click', e => {
+    const nav = e.target.closest('.tabbar button');
+    if (nav) {
+      if (state.tab !== nav.dataset.tab) { state.tab = nav.dataset.tab; haptic(8); render(); window.scrollTo(0, 0); }
+      else window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    const el = e.target.closest('[data-action]'); if (!el) return;
+    const a = el.dataset.action, i = Number(el.dataset.i);
+    const d = state.data;
+    if (ED()) {
+      const um = { fix: () => 'fix:' + i, kredit: () => 'kredit:' + i, termin: () => 'termin:' + d.termine[i].nr, month: () => 'monat:' + d.years[state.chartYear].year + ':' + i }[a];
+      if (um) { edOeffnen(um()); return; }
+    }
+    switch (a) {
+      case 'ed': edOeffnen(el.dataset.ed); break;
+      case 'fsave': formSave(); break;
+      case 'fdel': if (!el.classList.contains('sicher')) { el.classList.add('sicher'); el.textContent = 'Wirklich löschen?'; break; } form.weg(); closeSheet(); merken((form.log || form.titel) + ' gelöscht'); break;
+      case 'wertweg': wertWeg(el.dataset.ed); break;
+      case 'modus': { const seg = el.closest('.segmented'), v = el.dataset.v; seg.dataset.sel = v === 'ordnen' ? 1 : 0; placeThumbs(); haptic(5); setTimeout(() => { state.edit = v; render('static'); window.scrollTo(0, 0); }, 160); break; }
+      case 'auge': { const l = state.work.einst.aus, t = state.tab, b = el.dataset.b; l[t] = (l[t] || []).includes(b) ? l[t].filter(x => x !== b) : (l[t] || []).concat(b); haptic(5); merken('Anordnung'); break; }
+      case 'namen': EDIT.namen(); break;
+      case 'staende': sheetStaende(); break;
+      case 'stand': sheetStand(i); break;
+      case 'zurueckholen': { const z = state.zurueck; closeSheet(); state.work = null; state.edit = false; LS.del(K_ENTWURF); commit(z.stand, 'Zurück zum Stand ' + standZeit(z.zeit)); rebuild(); render('static'); toast('Alter Stand ist zurück'); break; }
+      case 'sichern': hochladen().then(ok => toast(ok ? 'In Google Drive gesichert' : sync.fehler || 'Nicht gesichert', !ok)); break;
+      case 'konfliktdrive': closeSheet(); uebernehmen(state.konflikt); state.work = null; state.edit = false; LS.del(K_ENTWURF); rebuild(); render('static'); toast('Stand aus Google Drive geladen'); break;
+      case 'konflikthandy': closeSheet(); hochladen(true); break;
+      case 'verbinden': verbForm('', verb()); break;
+      case 'verbkopie': verbKopieren(); break;
+      case 'wechsel': EDIT.wechsel(); break;
+      case 'installieren': if (installFrage) { installFrage.prompt(); installFrage = null; } break;
+      case 'startwahl': renderStart('wahl'); break;
+      case 'startbereiche': renderStart('bereiche'); break;
+      case 'startlos': startLos(); break;
+      case 'startfix': state.tab = 'fix'; editStart(); window.scrollTo(0, 0); edOeffnen('fix:neu'); break;
+      case 'startlohn': { const b = Kern.budgetMonat(heute()).split('-').map(Number); editStart(); edOeffnen('monat:' + b[0] + ':' + (b[1] - 1)); break; }
+      case 'retry': load(false); break;
+      case 'close': closeSheet(); break;
+      case 'prev': step(-1); break;
+      case 'next': step(1); break;
+      case 'year': {
+        const seg = el.closest('.segmented'); if (seg) { seg.dataset.sel = i; placeThumbs(); }
+        state.chartYear = i; state.chartSel = null; state.openMonth = null; haptic(5); setTimeout(() => render(), 160); break;
+      }
+      case 'bar': state.chartSel = i; haptic(4); render('static'); break;
+      case 'month': {
+        const key = d.years[state.chartYear].year + '-' + i;
+        const wasOpen = state.openMonth === key;
+        const keep = () => { const sy = window.scrollY; render('static'); window.scrollTo(0, sy); };
+        haptic(4);
+        if (wasOpen) {
+          // Zuklappen: erst animieren, dann neu zeichnen
+          const cur = el.closest('.cell-wrap'); if (cur) cur.classList.remove('open');
+          state.openMonth = null; setTimeout(keep, 380); break;
+        }
+        const prevOpen = $('#main').querySelector('.cell-wrap.open'); if (prevOpen) prevOpen.classList.remove('open');
+        state.openMonth = key;
+        if (monthHasIncome(d.years[state.chartYear].months[i])) state.chartSel = i;
+        setTimeout(() => {
+          keep();
+          const wrap = $('#main').querySelectorAll('.cell-wrap')[i];
+          if (wrap) { wrap.classList.remove('open'); void wrap.offsetHeight; requestAnimationFrame(() => wrap.classList.add('open')); }
+        }, prevOpen ? 200 : 0);
+        break;
+      }
+      case 'gomonth': state.y = state.chartYear; state.m = i; state.tab = 'home'; render(); window.scrollTo(0, 0); break;
+      case 'filter': state.filter = el.dataset.v; haptic(4); render('static'); break;
+      case 'fix': openSheet(sheetFix(d.fixkosten[i])); break;
+      case 'spar': openSheet(sheetSpar()); break;
+      case 'lohnsteuer': openSheet(sheetLohnsteuer(i)); break;
+      case 'steuerhaus': openSheet(sheetSteuerHaus(i)); break;
+      case 'steuerrechnung': openSheet(sheetSchaetzung(i)); break;
+      case 'taxyear': state.taxYear = i; haptic(4); render('static'); break;
+      case 'termin': openSheet(sheetTermin(d.termine[i])); break;
+      case 'alltermine': openSheet(sheetAllTermine()); break;
+      case 'kredit': openSheet(sheetKredit(kredite()[i])); break;
+    }
+  });
+  function step(dir) {
+    let m = state.m + dir, y = state.y; const n = state.data.years.length;
+    if (m < 0) { if (y === 0) return; y--; m = 11; }
+    if (m > 11) { if (y === n - 1) return; y++; m = 0; }
+    state.m = m; state.y = y; haptic(5); render(dir > 0 ? 'from-r' : 'from-l');
+  }
+  $('#scrim').addEventListener('click', closeSheet);
+  document.addEventListener('change', e => { const t = e.target.dataset && e.target.dataset.tabschalter; if (t) { haptic(5); einstellen(t, e.target.checked); } });
+  document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('.sheet input')) { e.preventDefault(); e.target.blur(); } });
+  // Neue Version: wird angezeigt und auf Tippen geladen, die Installation bleibt dieselbe.
+  function neueVersion() {
+    return fetch('index.html?chk=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => {
+      const m = /<meta name="app-build" content="([^"]+)"/.exec(t), c = document.querySelector('meta[name="app-build"]').content;
+      const da = !!m && m[1] !== c; $('#upd').hidden = !da; return da;
+    }).catch(() => false);
+  }
+  function versionLaden() { (window.caches ? caches.keys().then(k => Promise.all(k.map(x => caches.delete(x)))) : Promise.resolve()).then(() => location.reload()); }
+  $('#upd').addEventListener('click', versionLaden);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { neueVersion(); if (state.stand && !state.work) load(false); } });
+  window.addEventListener('online', () => hochladen());
+  $('#btnRefresh').addEventListener('click', () => {
+    neueVersion(); load(true);
+  });
+  $('#btnEdit').addEventListener('click', () => { if (state.edit) editEnde(true); else editStart(); });
+  $('#btnWeg').addEventListener('click', () => {
+    if (!geaendert()) { editEnde(false); return; }
+    openSheet('<h3>Änderungen verwerfen?</h3><div class="meta" style="margin-top:6px">Alles, was du seit „Bearbeiten“ geändert hast, geht dann verloren.</div><button class="btn-voll rot sicher" id="jaWeg">Verwerfen</button><button class="btn-voll zwei" data-action="close">Weiter bearbeiten</button>');
+    $('#jaWeg').onclick = () => { closeSheet(); editEnde(false); };
+  });
+  const onScroll = () => {
+    const y = window.scrollY;
+    $('#topbar').classList.toggle('scrolled', y > 38);
+    $('#title').style.opacity = String(Math.max(0, 1 - y / 40));
+  };
+  window.addEventListener('scroll', onScroll, { passive: true });
+
+  // Wischen in der Übersicht wechselt den Monat; Ziehen ganz oben lädt neu (wie iOS)
+  let sx = null, sy = null, pulling = false;
+  const ptr = $('#ptr');
+  document.addEventListener('touchstart', e => {
+    if (e.target.closest('.sheet') || e.target.closest('.tabbar') || e.target.closest('.chips') || e.target.closest('.griff')) { sx = null; return; }
+    sx = e.touches[0].clientX; sy = e.touches[0].clientY; pulling = window.scrollY <= 0 && !state.edit;
+    if (pulling) ptr.style.transition = 'none';
+  }, { passive: true });
+  document.addEventListener('touchmove', e => {
+    if (sx == null || !pulling) return;
+    const dy = e.touches[0].clientY - sy;
+    if (dy > 0 && Math.abs(e.touches[0].clientX - sx) < dy) {
+      const h = Math.min(dy * .45, 70); ptr.style.height = h + 'px';
+      ptr.querySelector('.ms').style.transform = 'rotate(' + (h >= 56 ? 180 : 0) + 'deg)';
+    }
+  }, { passive: true });
+  document.addEventListener('touchend', e => {
+    if (sx == null) return;
+    const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy; sx = null;
+    if (pulling && parseFloat(ptr.style.height || 0) >= 56) {
+      ptr.style.transition = 'height .3s'; ptr.style.height = '44px'; ptr.querySelector('.ms').textContent = 'progress_activity';
+      ptr.querySelector('.ms').style.animation = 'spin .9s linear infinite'; haptic(10); load(true);
+    } else if (pulling) { ptr.style.transition = 'height .3s var(--ease)'; ptr.style.height = '0'; }
+    pulling = false;
+    if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.5) { const order = tabsDa().map(t => t[0]); const j = order.indexOf(state.tab) + (dx < 0 ? 1 : -1); if (j >= 0 && j < order.length) { state.tab = order[j]; haptic(8); render(dx < 0 ? 'from-r' : 'from-l'); window.scrollTo(0, 0); } }
+  }, { passive: true });
+  function ptrDone() {
+    ptr.style.transition = 'height .35s var(--ease)'; ptr.style.height = '0';
+    const ic = ptr.querySelector('.ms'); setTimeout(() => { ic.textContent = 'arrow_downward'; ic.style.animation = ''; ic.style.transform = ''; }, 350);
+  }
+
+  // Sheet mit dem Finger nach unten ziehen (folgt dem Finger, federt zurück)
+  const sheet = $('#sheet'); let shY = null, shD = 0, shT = 0;
+  sheet.addEventListener('touchstart', e => { shY = sheet.scrollTop <= 0 ? e.touches[0].clientY : null; shD = 0; shT = Date.now(); }, { passive: true });
+  sheet.addEventListener('touchmove', e => {
+    if (shY == null) return;
+    shD = e.touches[0].clientY - shY;
+    if (shD > 0) { sheet.classList.add('drag'); sheet.style.transform = 'translateY(' + shD + 'px)'; }
+  }, { passive: true });
+  sheet.addEventListener('touchend', () => {
+    if (shY == null) return;
+    sheet.classList.remove('drag');
+    const v = shD / Math.max(1, Date.now() - shT);
+    if (shD > 110 || (shD > 30 && v > .6)) closeSheet(); else sheet.style.transform = '';
+    shY = null;
+  }, { passive: true });
+
+  let toastT;
+  function toast(msg, bad) {
+    const t = $('#toast'); $('#toastText').textContent = msg;
+    t.querySelector('.ms').textContent = bad ? 'error' : 'check_circle';
+    t.querySelector('.ms').style.color = bad ? 'var(--red)' : '';
+    t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2200);
+  }
+
+  moveLens(true);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { moveLens(true); placeThumbs(); refreshGlass(); });
+  load(false); setTimeout(neueVersion, 2500);
+})();
+</script>
+<script>
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>

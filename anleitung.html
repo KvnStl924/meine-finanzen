@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>Anleitung: Meine Finanzen</title>
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<style>
+  :root { color-scheme: dark; } * { box-sizing: border-box; }
+  body { margin: 0; background: #000; color: #fff; font: 17px/1.5 Inter, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 680px; margin: 0 auto; padding: 36px 18px 70px; }
+  .logo { width: 72px; height: 72px; border-radius: 17px; display: block; }
+  h1 { font-size: 32px; line-height: 1.15; letter-spacing: -.03em; margin: 18px 0 8px; } h2 { font-size: 22px; letter-spacing: -.02em; margin: 38px 0 12px; }
+  p { margin: 0 0 12px; } .leise { color: rgba(235,235,245,.62); }
+  section { background: #1c1c1e; border-radius: 24px; padding: 6px 18px; } .schritt { display: flex; gap: 14px; padding: 14px 0; border-top: .5px solid rgba(255,255,255,.14); } .schritt:first-child { border: 0; }
+  .n { flex: none; width: 28px; height: 28px; border-radius: 50%; background: #0A84FF; font-weight: 700; font-size: 15px; display: flex; align-items: center; justify-content: center; } .schritt > div { min-width: 0; flex: 1; }
+  .schritt small { display: block; color: rgba(235,235,245,.62); font-size: 15px; line-height: 1.4; margin-top: 4px; }
+  button { font: inherit; font-weight: 600; color: #fff; background: #0A84FF; border: 0; border-radius: 999px; min-height: 48px; padding: 8px 22px; margin-top: 10px; cursor: pointer; } a { color: #4BA3FF; }
+  details { margin-top: 12px; } summary { cursor: pointer; color: #4BA3FF; font-size: 15px; } pre { white-space: pre-wrap; overflow-wrap: anywhere; font: 12px/1.5 ui-monospace, Consolas, monospace; background: #000; border-radius: 12px; padding: 12px; max-height: 320px; overflow: auto; }
+  .hinweis { background: rgba(255,159,10,.14); border-radius: 18px; padding: 14px 16px; margin-top: 14px; }
+</style>
+</head>
+<body>
+<main>
+  <img class="logo" src="icons/icon-192.png" alt="">
+  <h1>So richtest du die App ein</h1>
+  <p class="leise">Die App funktioniert sofort, ganz ohne Google. Verbinde Google Drive trotzdem, dann sind deine Zahlen auch sicher, wenn das Handy kaputtgeht.</p>
+
+  <h2>App aufs Handy</h2>
+  <section>
+    <div class="schritt"><span class="n">1</span><div>Öffne <a href="./">die App</a> am Handy: auf dem iPhone in <b>Safari</b>, auf Android in <b>Chrome</b>.</div></div>
+    <div class="schritt"><span class="n">2</span><div>Leg sie auf den Startbildschirm.<small>iPhone: Teilen, dann „Zum Home-Bildschirm“. Android: „App installieren“ oder drei Punkte, dann „Zum Startbildschirm hinzufügen“.</small></div></div>
+    <div class="schritt"><span class="n">3</span><div>Öffne sie über das neue Symbol und tippe auf „Neu anfangen“.</div></div>
+  </section>
+
+  <h2>Google Drive verbinden</h2>
+  <p class="leise">Einmalig, am besten am PC. Das Skript gehört dir und läuft nur in deinem Google-Konto. Niemand sonst kommt an deine Zahlen.</p>
+  <section>
+    <div class="schritt"><span class="n">1</span><div>Kopiere das Skript.<br><button id="kopie">Skript kopieren</button><details><summary>Skript ansehen</summary><pre id="code">Wird geladen …</pre></details></div></div>
+    <div class="schritt"><span class="n">2</span><div>Öffne <a href="https://script.google.com/home/projects/create" target="_blank" rel="noopener">script.google.com</a> und melde dich mit deinem Google-Konto an. Es öffnet sich ein neues, leeres Projekt.</div></div>
+    <div class="schritt"><span class="n">3</span><div>Lösche dort den ganzen Text, füge das Skript ein und speichere mit <b>Strg + S</b>.</div></div>
+    <div class="schritt"><span class="n">4</span><div>Oben muss <b>einrichten</b> ausgewählt sein. Klicke auf <b>Ausführen</b>.<small>Google fragt nach Berechtigungen: „Berechtigungen überprüfen“, dein Konto wählen. Bei der Warnung „nicht überprüft“ auf „Erweitert“ und dann auf „… öffnen“. Die Warnung kommt, weil es dein eigenes Skript ist. Danach den Zugriff auf Google Drive erlauben.</small></div></div>
+    <div class="schritt"><span class="n">5</span><div>Unten im Protokoll steht jetzt dein <b>Schlüssel</b>. Er beginnt mit <b>mf-</b>. Kopiere ihn.</div></div>
+    <div class="schritt"><span class="n">6</span><div>Klicke oben rechts auf <b>Bereitstellen</b>, dann <b>Neue Bereitstellung</b>. Wähle beim Zahnrad <b>Web-App</b>.<small>Ausführen als: <b>Ich</b>. Zugriffsberechtigte: <b>Jeder</b>. Dann auf „Bereitstellen“. „Jeder“ ist nötig, damit die App das Skript erreicht. Ohne deinen Schlüssel gibt es nichts heraus.</small></div></div>
+    <div class="schritt"><span class="n">7</span><div>Kopiere die <b>URL</b> unter „Web-App“. Sie endet mit <b>/exec</b>.</div></div>
+    <div class="schritt"><span class="n">8</span><div>In der App: <b>Einstellungen</b>, dann <b>Google Drive verbinden</b>. Adresse und Schlüssel einfügen, fertig.<small>Schick dir beides zum Beispiel per Mail an dich selbst und lösche die Nachricht danach.</small></div></div>
+  </section>
+  <div class="hinweis">Gib Adresse und Schlüssel niemandem. Wer beides hat, kann deine Zahlen sehen.</div>
+
+  <h2>Gut zu wissen</h2>
+  <section>
+    <div class="schritt"><div><b>Wo liegen meine Zahlen?</b><small>Auf deinem Handy und in deinem Google Drive im Ordner „Meine Finanzen“. Sonst nirgends.</small></div></div>
+    <div class="schritt"><div><b>Was darf das Skript?</b><small>Google erlaubt Skripten dieser Art nur den Zugriff auf das ganze Drive. Das Skript benutzt aber nur den Ordner „Meine Finanzen“. Du kannst es oben ansehen und den Zugriff jederzeit in deinem Google-Konto entziehen.</small></div></div>
+    <div class="schritt"><div><b>Vertippt?</b><small>Unter „Einstellungen“ und „Alte Stände“ holst du jeden früheren Stand zurück.</small></div></div>
+    <div class="schritt"><div><b>Updates</b><small>Gibt es etwas Neues, steht in der App „Neue Version verfügbar“. Einmal tippen genügt.</small></div></div>
+  </section>
+</main>
+<script>
+  const code = document.getElementById('code'), k = document.getElementById('kopie');
+  const text = fetch('skript.txt').then(r => { if (!r.ok) throw 0; return r.text(); });
+  text.then(t => { code.textContent = t; }).catch(() => { code.textContent = 'Nicht geladen. Bitte die Seite neu laden.'; });
+  k.onclick = () => text.then(t => navigator.clipboard.writeText(t)).then(() => { k.textContent = 'Kopiert'; setTimeout(() => { k.textContent = 'Skript kopieren'; }, 2500); })
+    .catch(() => { document.querySelector('details').open = true; const s = getSelection(), r = document.createRange(); r.selectNodeContents(code); s.removeAllRanges(); s.addRange(r); k.textContent = 'Markiert, jetzt Strg + C'; });
+</script>
+</body>
+</html>

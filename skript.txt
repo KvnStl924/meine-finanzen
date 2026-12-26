@@ -1,0 +1,89 @@
+// Meine Finanzen: Speicher in deinem eigenen Google Drive.
+// Dieses Skript gehört dir und läuft nur in deinem Google-Konto.
+// Es legt den Ordner „Meine Finanzen“ an. Jede Änderung wird dort eine neue Datei, nichts wird überschrieben oder gelöscht.
+
+const ORDNER = 'Meine Finanzen', UNTER = 'Speicherstände';
+
+// 1. Diese Funktion einmal mit „Ausführen“ starten. Danach steht unten dein persönlicher Schlüssel.
+function einrichten() {
+  const P = PropertiesService.getScriptProperties();
+  if (!P.getProperty('schluessel')) P.setProperty('schluessel', 'mf-' + (Utilities.getUuid() + Utilities.getUuid()).replace(/-/g, ''));
+  unter_(unter_(DriveApp.getRootFolder(), ORDNER), UNTER);
+  Logger.log('Fertig! Dein Schlüssel für die App (gib ihn niemandem):\n\n' + P.getProperty('schluessel') + '\n');
+}
+
+function doGet() {
+  return ContentService.createTextOutput('Der Speicher läuft. Diese Adresse gehört in die App „Meine Finanzen“.');
+}
+
+function doPost(e) {
+  let p = {}, out;
+  try { p = JSON.parse(e.postData.contents); } catch (x) {}
+  const key = PropertiesService.getScriptProperties().getProperty('schluessel');
+  if (!key) out = { error: 'Bitte zuerst im Skript „einrichten“ ausführen' };
+  else if (p.key !== key) out = { error: 'Zugriff verweigert' };
+  else out = speicherDienst_(p);
+  return ContentService.createTextOutput(JSON.stringify(out)).setMimeType(ContentService.MimeType.JSON);
+}
+
+function speicherDienst_(p) {
+  try {
+    if (p.action === 'latest') {
+      const m = letzter_();
+      if (!m) return { ok: 1, leer: 1 };
+      return p.have === m.id ? { ok: 1, id: m.id, zeit: m.zeit, info: m.info } : lesen_(m.id);
+    }
+    if (p.action === 'save') {
+      if (!p.stand || !p.stand.v || !p.stand.jahre) return { error: 'Der Speicherstand ist unvollständig' };
+      const lock = LockService.getScriptLock(); lock.waitLock(20000);
+      try {
+        const m = letzter_();
+        if (!p.force && m && p.base !== m.id) { const x = lesen_(m.id); x.konflikt = 1; return x; }
+        const jetzt = new Date(), zeit = p.zeit || jetzt.toISOString(), info = String(p.info || 'Änderung').slice(0, 80);
+        const name = Utilities.formatDate(jetzt, 'Europe/Berlin', 'yyyy-MM-dd HH.mm.ss') + ' ' + info.replace(/[\\/:*?"<>|]/g, ' ') + '.json';
+        const f = unter_(unter_(unter_(DriveApp.getRootFolder(), ORDNER), UNTER), Utilities.formatDate(jetzt, 'Europe/Berlin', 'yyyy-MM'))
+          .createFile(name, JSON.stringify({ zeit: zeit, info: info, stand: p.stand }), 'application/json');
+        f.setDescription(JSON.stringify({ zeit: zeit, info: info }));
+        PropertiesService.getScriptProperties().setProperty('letzter', JSON.stringify({ id: f.getId(), zeit: zeit, info: info }));
+        return { ok: 1, id: f.getId() };
+      } finally { lock.releaseLock(); }
+    }
+    if (p.action === 'list') { const l = alle_(200); return { ok: 1, liste: l, mehr: l.length >= 200 ? 1 : 0 }; }
+    if (p.action === 'get') return lesen_(p.id);
+    return { error: 'Unbekannte Anfrage' };
+  } catch (e) { return { error: 'Google Drive: ' + e.message }; }
+}
+
+function unter_(ordner, name) {
+  const it = ordner.getFoldersByName(name);
+  while (it.hasNext()) { const o = it.next(); if (!o.isTrashed()) return o; }
+  return ordner.createFolder(name);
+}
+function lesen_(id) {
+  const f = DriveApp.getFileById(id);
+  // Nur Dateien aus „Meine Finanzen / Speicherstände“ herausgeben
+  const oben = f.getParents().next().getParents().next();
+  if (oben.getName() !== UNTER || oben.getParents().next().getName() !== ORDNER) return { error: 'Diese Datei ist kein Speicherstand' };
+  const x = JSON.parse(f.getBlob().getDataAsString('UTF-8'));
+  return { ok: 1, id: id, zeit: x.zeit, info: x.info, stand: x.stand };
+}
+function letzter_() {
+  const t = PropertiesService.getScriptProperties().getProperty('letzter');
+  if (t) { try { const m = JSON.parse(t); if (!DriveApp.getFileById(m.id).isTrashed()) return m; } catch (e) {} }
+  return alle_(1)[0] || null;
+}
+function alle_(max) {
+  const basis = unter_(unter_(DriveApp.getRootFolder(), ORDNER), UNTER), monate = [], out = [];
+  for (let it = basis.getFolders(); it.hasNext();) monate.push(it.next());
+  monate.sort(function (a, b) { return a.getName() < b.getName() ? 1 : -1; });
+  for (let i = 0; i < monate.length && out.length < max; i++) {
+    const l = [];
+    for (let it = monate[i].getFiles(); it.hasNext();) { const f = it.next(); l.push({ name: f.getName(), f: f }); }
+    l.sort(function (a, b) { return a.name < b.name ? 1 : -1; });
+    l.slice(0, max - out.length).forEach(function (x) {
+      let d = {}; try { d = JSON.parse(x.f.getDescription() || '{}'); } catch (e) {}
+      out.push({ id: x.f.getId(), zeit: d.zeit || x.f.getDateCreated().toISOString(), info: d.info || x.name.replace(/\.json$/, '').slice(20) });
+    });
+  }
+  return out;
+}
