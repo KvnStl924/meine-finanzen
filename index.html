@@ -3,7 +3,7 @@
 <head>
 <base target="_top">
 <meta charset="utf-8">
-<meta name="app-build" content="1.3.0">
+<meta name="app-build" content="1.4.0">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#000000">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -19,7 +19,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <title>Meine Finanzen</title>
 <meta name="description" content="Einkommen, Fixkosten, Sparen und Kredite an einem Ort.">
-<script src="kern.js?v=1.3.0"></script>
+<script src="kern.js?v=1.4.0"></script>
 <style>
   /* ============ iOS-Systemfarben (Dark Mode) ============ */
   :root {
@@ -161,7 +161,6 @@
   .sec-h h2 { margin: 0; font-size: 22px; line-height: 28px; font-weight: 700; letter-spacing: -.025em; }
   .sec-h .aside { font-size: 15px; color: var(--label2); }
   .sec-h .link { font-size: 17px; color: var(--blue); }
-  .sec-f { font-size: 13px; line-height: 18px; color: var(--label2); margin: 7px 16px 0; }
 
   .group { border-radius: 26px; overflow: hidden; background: var(--card); }
   .group.glass { background: var(--card); }
@@ -207,6 +206,7 @@
   .disclose > div { overflow: hidden; }
   .disclose .inner { margin: 0 12px 12px 60px; border-radius: 18px; background: var(--fill3); --sep-l: 14px; }
   .disclose .cell { min-height: 40px; padding: 8px 14px; font-size: 15px; }
+  .disclose .mk { margin: 0 12px 6px 74px; font-size: 13px; font-weight: 600; color: var(--label2); }
   .disclose .note { margin: 0 12px 12px 60px; }
   .disclose .actions { margin: 0 12px 14px 60px; }
 
@@ -400,9 +400,10 @@
   .topbar .small-title { left: 20px; transform: translate(0, -30%); }
   .topbar.scrolled .small-title { transform: translate(0, -50%); }
   .gbtn.wide { width: auto; padding: 0 15px 0 12px; border-radius: 999px; gap: 6px; font-size: 15px; font-weight: 600; }
-  .gbtn[hidden], .upd[hidden] { display: none; }
+  .gbtn[hidden] { display: none; }
   .editing #btnEdit { background: var(--blue); color: #fff; }
   .editing .topbar .small-title { display: none; }
+  #btnRefresh.neu::after { content: ""; position: absolute; inset: auto; top: 1px; right: 1px; width: 10px; height: 10px; border-radius: 50%; background: var(--blue); }
   #btnRefresh.offen::after { content: ""; position: absolute; inset: auto; top: 1px; right: 1px; width: 10px; height: 10px; border-radius: 50%; background: var(--orange); }
   .blk:first-child > .sec-h:first-child { margin-top: 4px; }
   .blk + .blk > .hero:first-child, .blk + .blk > .group:first-child, .blk + .blk > .note:first-child { margin-top: 18px; }
@@ -427,7 +428,6 @@
   .ord.zieht { z-index: 5; transition: none; background: rgba(72,72,78,.96); box-shadow: 0 10px 26px rgba(0,0,0,.5); border-radius: 16px; } .ord.weg .name { color: var(--label3); }
   #ordnen { overflow: visible; background: none; } .ord:first-child { border-radius: 26px 26px 0 0; } .ord:last-child { border-radius: 0 0 26px 26px; } .ord:only-child { border-radius: 26px; }
   .toast { white-space: nowrap; max-width: calc(100vw - 24px); }
-  .upd { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(92px + var(--safe-b)); z-index: 36; height: 46px; padding: 0 16px; border-radius: 999px; display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600; white-space: nowrap; } .upd b { color: #4BA3FF; } .upd .ms { color: var(--blue); }
   .tabbar .tabs { position: relative; display: flex; flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: none; border-radius: 999px; } .tabbar .tabs::-webkit-scrollbar { display: none; }
   .tabbar .tabs button { flex: 1 0 auto; min-width: 54px; padding: 0 5px; } .tabbar .tabs .lens { top: 0; bottom: 0; left: 0; }
 
@@ -440,6 +440,7 @@
   .view.start h1 { text-align: center; font-size: 30px; font-weight: 700; letter-spacing: -.03em; margin: 0 0 8px; } .view.start > p { text-align: center; color: var(--label2); line-height: 1.45; margin: 0 8px 22px; }
   .inl { font-size: 20px; vertical-align: -4px; color: var(--blue); }
   .cell[disabled] .t { color: var(--label2); }
+  .sec-f { font-size: 13px; line-height: 18px; color: var(--label2); margin: 7px 16px 0; }
 
   /* ============ Zustände ============ */
   .skel { border-radius: 26px; margin-bottom: 14px; background: var(--card); position: relative; overflow: hidden; }
@@ -449,7 +450,6 @@
   .center-state .ms { font-size: 52px; color: var(--label3); }
   .center-state h2 { font-size: 22px; font-weight: 700; letter-spacing: -.02em; margin: 14px 0 6px; }
   .center-state p { color: var(--label2); font-size: 15px; margin: 0 0 20px; }
-  .footer { text-align: center; font-size: 13px; color: var(--label3); padding: 26px 0 4px; }
 
   .toast {
     position: fixed; left: 50%; top: calc(10px + var(--safe-t)); z-index: 70; height: 44px; padding: 0 18px 0 14px; border-radius: 999px;
@@ -490,7 +490,6 @@
   </div>
 </nav>
 
-<button class="upd glass press" id="upd" hidden><span class="ms">system_update</span><span>Neue Version verfügbar</span><b>Laden</b></button>
 <div class="scrim" id="scrim"></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true"></div>
 <div class="toast glass" id="toast"><span class="ms">check_circle</span><span id="toastText"></span></div>
@@ -588,34 +587,47 @@
       mo.ruecklage = Math.max(mo.sparen - back, 0);
     }));
   }
-  function partSpar(mo) {
-    const dn = has(mo.spEin) || has(mo.spAus) ? (mo.spEin || 0) - (mo.spAus || 0) : null;
-    return cell(nameOf('privat'), mo.spPrivat) + cell(nameOf('dose') + ': rein', mo.spEin) + cell(nameOf('dose') + ': raus', mo.spAus) +
-      cell(nameOf('dose'), dn) + cell(nameOf('ruecklage'), mo.ruecklage);
-  }
   function hinweisOf(m) { return String(m.hinweis || '').trim(); }
   function stundenOf(mo) { return has(mo.stunden) || has(mo.nachb) ? (mo.stunden || 0) + (mo.nachb || 0) : null; }
   function partSum(Y, fn) { let s = 0, any = false; Y.months.forEach(m => { const v = fn(m); if (has(v)) { s += v; any = true; } }); return any ? s : null; }
-  function partCells(Y) {
-    const st = partSum(Y, stundenOf), bo = partSum(Y, m => m.bonus), au = partSum(Y, m => m.aushilfe), ka = partSum(Y, m => m.kantine);
-    const bn = Y.months.filter(m => has(m.bonus)).length;
-    let h = cell('Stundenlohn (inkl. Nachberechnung)', st) + cell('Bonus (Jahr)', bo);
-    if (bn) h += cell('Ø Bonus pro Monat (' + bn + ' Monate)', bo / bn);
-    if (au != null) h += cell('Aushilfe (Jahr)', au);
-    if (ka != null) h += cell('Kantine (vom Netto, Jahr)', ka);
-    const sp = partSum(Y, m => m.spPrivat), se = partSum(Y, m => m.spEin), sa = partSum(Y, m => m.spAus), rl = partSum(Y, m => m.ruecklage);
-    const dn = se == null && sa == null ? null : (se || 0) - (sa || 0);
-    h += cell(nameOf('privat'), sp) + cell(nameOf('dose'), dn) + (rl == null ? cellText(nameOf('ruecklage'), 'pausiert') : cell(nameOf('ruecklage'), rl));
-    h += cell('Gespart gesamt', (sp || 0) + (dn || 0) + (rl || 0));
-    return h;
+  // Der Lohnzettel nennt nur ein Netto für alles. Wie viel vom Bonus netto bleibt, ergibt sich aus dem Vergleich der Lohnzettel:
+  // Steigung der Geraden durch Brutto und Netto (vor Kantine) im Hauptjob. Ohne genug Lohnzettel gibt es keine Schätzung.
+  function bonusNetto() {
+    const P = [];
+    state.data.years.forEach(Y => Y.months.forEach(m => { if (has(m.brutto) && has(m.hauptjob) && !(m.nebenjob > 0 && !has(m.aushilfe))) P.push([m.brutto - (m.aushilfe || 0), m.hauptjob + (m.kantine || 0)]); }));
+    if (P.length < 3) return null;
+    const mx = P.reduce((a, p) => a + p[0], 0) / P.length, my = P.reduce((a, p) => a + p[1], 0) / P.length, q = P.reduce((a, p) => a + (p[0] - mx) * (p[0] - mx), 0);
+    const r = q > 100 ? P.reduce((a, p) => a + (p[0] - mx) * (p[1] - my), 0) / q : 0; return r > 0.3 && r < 0.9 ? r : null;
   }
-  function partRows(mo) {
-    let h = cell('Stundenlohn', mo.stunden);
-    if (has(mo.nachb)) h += cell('Nachberechnung (Stundenlohn)', mo.nachb);
-    h += cell('Bonus', mo.bonus);
-    if (has(mo.aushilfe)) h += cell('Aushilfe', mo.aushilfe);
-    if (has(mo.kantine)) h += cell('Kantine (vom Netto)', mo.kantine);
-    return h;
+  // Netto ohne Bonus und Aushilfe
+  function nettoOhne(m, q) { return !has(m.hauptjob) ? null : !(m.bonus > 0) ? m.hauptjob : q === null ? null : m.hauptjob - m.bonus * q; }
+  const OHNE = 'hne Bonus und Aushilfe';
+  // Jahres-Recap: erst woraus das Brutto besteht, dann Netto, dann was zum Leben bleibt, zuletzt das Gesparte
+  function recapHtml(Y, filled, range) {
+    const sum = k => filled.reduce((a, x) => a + (x.m[k] || 0), 0), n = filled.length, q = bonusNetto();
+    const kopf = t => '<div class="sec-h" style="margin-top:18px"><h2 style="font-size:17px;color:var(--label2)">' + esc(t) + '</h2></div>', gruppe = (t, h) => kopf(t) + '<div class="group glass">' + h + '</div>';
+    const st = partSum(Y, stundenOf), bo = partSum(Y, m => m.bonus), au = partSum(Y, m => m.aushilfe), ka = partSum(Y, m => m.kantine), br = steuerBrutto(Y.year), bn = Y.months.filter(m => has(m.brutto)).length;
+    const mehr = bo > 0 || au > 0, zahl = (l, v) => has(v) ? cell(l, v) : '', dauer = filled.reduce((a, x) => a + (x.m.folge.ueberweisung || 0), 0);
+    const ohneL = filled.map(x => nettoOhne(x.m, q)), ohne = ohneL.every(has) ? ohneL.reduce((a, v) => a + v, 0) : null, ca = bo > 0 ? ' (ca.)' : '', neben = sum('nebenjob');
+    let h = secHead(Y.year + (Y.months[11] && monthHasIncome(Y.months[11]) ? ' Jahres-Recap' : ' bisher'), '<span class="aside">' + esc(range) + '</span>');
+    if (br != null) h += gruppe('Brutto', zahl('Stundenlohn' + (Y.months.some(m => has(m.nachb)) ? ' (inkl. Nachberechnung)' : ''), st) + zahl('Bonus', bo) + zahl('Aushilfe', au) + cell('Brutto gesamt', br, 'total') + cell('Ø pro Monat', br / bn) +
+      (mehr && has(st) ? cell('Ø o' + OHNE, st / bn) : '') + (bo > 0 ? cell('Ø Bonus', bo / bn) : '') + (au > 0 ? cell('Ø Aushilfe', au / bn) : ''));
+    h += gruppe('Netto', cell('Netto gesamt', sum('einnahmen'), 'total') + cell('Ø pro Monat', sum('einnahmen') / n) + (mehr && has(ohne) ? cell('Ø o' + OHNE + ca, ohne / n) : '') +
+      (bo > 0 && q !== null ? cell('Ø Bonus (ca.)', bo * q / n) : '') + (neben > 0 ? cell('Ø Aushilfe', neben / n) : '') + (ka > 0 ? cell('Kantine (schon abgezogen)', ka) : ''));
+    h += gruppe('Zum Leben', cell('Netto', sum('einnahmen')) + cell('− Dauerauftrag Fixkosten', dauer) + cell('Zum Leben gesamt', sum('leben'), 'total') + cell('Ø pro Monat', sum('leben') / n) + (mehr && has(ohne) ? cell('Ø o' + OHNE + ca, (ohne - dauer) / n) : ''));
+    const sp = partSum(Y, m => m.spPrivat), se = partSum(Y, m => m.spEin), sa = partSum(Y, m => m.spAus), rl = partSum(Y, m => m.ruecklage), dn = se == null && sa == null ? null : (se || 0) - (sa || 0);
+    return h + gruppe('Gespart', cell(nameOf('privat'), sp) + cell(nameOf('dose'), dn) + (rl == null ? cellText(nameOf('ruecklage'), 'pausiert') : cell(nameOf('ruecklage'), rl)) + cell('Gespart gesamt', (sp || 0) + (dn || 0) + (rl || 0), 'total'));
+  }
+  // Ein Monat aufgeklappt, gleiche Reihenfolge wie im Jahres-Recap. Leere Zeilen fallen weg.
+  function monatHtml(m) {
+    const inc = monthHasIncome(m), zahl = (l, v, c) => has(v) ? cell(l, v, c) : '', mehr = m.bonus > 0 || m.aushilfe > 0 || m.nebenjob > 0, q = bonusNetto(), F = inc ? m.folge : m, z = inc && Kern.LOHN_FOLGT ? ' ' + F.name : '';
+    const gruppe = (t, h) => h ? '<div class="mk">' + esc(t) + '</div><div class="inner">' + h + '</div>' : '', ohne = mehr ? nettoOhne(m, q) : null, ca = m.bonus > 0 ? ' (ca.)' : '', dn = has(m.spEin) || has(m.spAus) ? (m.spEin || 0) - (m.spAus || 0) : null;
+    let h = gruppe('Brutto', zahl('Stundenlohn', m.stunden) + zahl('Nachberechnung', m.nachb) + zahl('Bonus', m.bonus) + zahl('Aushilfe', m.aushilfe) + zahl('Brutto gesamt', m.brutto, 'total') + (mehr ? zahl('O' + OHNE, stundenOf(m)) : ''));
+    if (inc) h += gruppe('Netto', zahl('Hauptjob', m.hauptjob) + zahl('Nebenjob', m.nebenjob) + cell('Netto gesamt', m.einnahmen, 'total') + zahl('O' + OHNE + ca, ohne) + (m.kantine > 0 ? cell('Kantine (schon abgezogen)', m.kantine) : '')) +
+      gruppe('Zum Leben', cell('Netto', m.einnahmen) + cell('− Dauerauftrag' + z, F.ueberweisung) + cell('Zum Leben', m.leben, 'total') + zahl('O' + OHNE + ca, has(ohne) ? ohne - F.ueberweisung : null));
+    h += gruppe('Dauerauftrag' + z, cell('Fixkosten', F.ausgaben) + cell(tabAn('haus') ? '− Miete & Beteiligungen' : '− Beteiligungen', F.eingaenge) + (F.sparen ? cell('+ Sparen', F.sparen) : '') + cell('Dauerauftrag', F.ueberweisung, 'total'));
+    const gesp = zahl(nameOf('privat'), m.spPrivat) + zahl(nameOf('dose') + ': rein', m.spEin) + zahl('− ' + nameOf('dose') + ': raus', m.spAus) + zahl(nameOf('ruecklage'), m.ruecklage);
+    return h + gruppe('Gespart', gesp && gesp + cell('Gespart gesamt', (m.spPrivat || 0) + (dn || 0) + (m.ruecklage || 0), 'total'));
   }
   /* ================= Speicherstände =================
      state.stand = gültiger Stand, state.work = Arbeitskopie beim Bearbeiten.
@@ -759,7 +771,7 @@
     const d = state.data, lohn = d.years.some(y => y.months.some(monthHasIncome)), fix = d.fixkosten.length > 0; if (lohn && fix) return '';
     const z = (da, a, i, t, s) => '<button class="cell" data-action="' + a + '"' + (da ? ' disabled' : '') + '>' + tile(da ? 'check' : i, da ? 'var(--green)' : 'var(--blue)') + '<span class="two"><span class="t" style="display:block">' + t + '</span><span class="s" style="display:block;white-space:normal">' + s + '</span></span>' + (da ? '' : '<span class="ms chev">chevron_right</span>') + '</button>';
     return secHead('So fängst du an') + '<div class="group glass icons">' + z(false, 'ki', 'auto_awesome', 'Mit KI eintragen', 'Alles auf einmal, aus Fotos oder Stichworten') + z(fix, 'startfix', 'receipt_long', 'Fixkosten eintragen', 'Miete, Strom, Versicherungen, Abos') + z(lohn, 'startlohn', 'payments', 'Lohn eintragen', 'Was auf deinem Konto ankommt') + '</div>' +
-      '<div class="sec-f">Die App rechnet so: Vom Lohn geht ein Dauerauftrag für alle Fixkosten auf ein eigenes Konto. Was bleibt, ist zum Leben. Ändern kannst du immer oben über „Bearbeiten“, mit „Fertig“ wird gespeichert.</div>';
+      '<div class="note" style="margin-top:10px"><span class="ms">info</span><div>Die App rechnet so: Vom Lohn geht ein Dauerauftrag für alle Fixkosten auf ein eigenes Konto. Was bleibt, ist zum Leben. Ändern kannst du immer oben über „Bearbeiten“, mit „Fertig“ wird gespeichert.</div></div>';
   }
   function load(isRefresh) {
     const btn = $('#btnRefresh'); btn.classList.add('spin');
@@ -817,13 +829,9 @@
     $('#title').textContent = TITLES[state.tab];
     $('#smallTitle').textContent = TITLES[state.tab];
     const fn = { home: viewHome, monate: viewMonate, fix: viewFix, sparen: viewSparen, kredite: viewKredite, haus: viewHaus, steuer: viewSteuer, einst: viewEinst }[state.tab]; blocks = []; const oben = fn(), inhalt = state.tab === 'einst' ? oben : state.edit === 'ordnen' ? blockHtml(state.tab) : oben + blockHtml(state.tab);
-    const chipX = (document.querySelector('.chips') || {}).scrollLeft || 0; $('#main').innerHTML = '<div class="view' + (anim ? ' ' + anim : '') + '">' + (state.tab === 'einst' ? '' : editLeiste()) + inhalt + footer() + '</div>'; const chipNow = document.querySelector('.chips'); if (chipNow) chipNow.scrollLeft = chipX;
+    const chipX = (document.querySelector('.chips') || {}).scrollLeft || 0; $('#main').innerHTML = '<div class="view' + (anim ? ' ' + anim : '') + '">' + (state.tab === 'einst' ? '' : editLeiste()) + inhalt + '</div>'; const chipNow = document.querySelector('.chips'); if (chipNow) chipNow.scrollLeft = chipX;
     placeThumbs();
     refreshGlass();
-  }
-
-  function footer() {
-    return state.edit ? '' : '<div class="footer">Stand vom ' + esc(standZeit(sync.zeit)) + '</div>';
   }
 
   function renderSkeleton() {
@@ -907,7 +915,7 @@
       donutSvg(list, eurShort(sumOut), 'pro Monat', 'Fixkosten nach Kategorie') + '</div>' + donutLegend(list) + '</div>';
   }
   function cardSparFortschritt() {
-    const d = state.data, Y = d.years[state.y]; if (!Y) return '';
+    const d = state.data, Y = d.years.find(y => y.year === parseDate(d.today).getFullYear()); if (!Y) return '';
     const sp = partSum(Y, m => m.spPrivat), se = partSum(Y, m => m.spEin), sa = partSum(Y, m => m.spAus), rl = partSum(Y, m => m.ruecklage);
     const dn = se == null && sa == null ? null : (se || 0) - (sa || 0);
     const segs = [
@@ -928,19 +936,35 @@
   function curMonth() { const y = state.data.years[state.y]; return { year: y.year, mo: y.months[state.m] }; }
   function monthHasIncome(mo) { return has(mo.hauptjob) || has(mo.nebenjob); }
   function lastPaidMonth() {
-    const ys = state.data.years;
-    for (let y = ys.length - 1; y >= 0; y--) for (let m = 11; m >= 0; m--) {
-      if (monthHasIncome(ys[y].months[m])) { state.y = y; state.m = m; state.chartYear = y; return; }
+    // Neuester Monat, für den Geld da ist, aber nicht weiter als der laufende
+    const ys = state.data.years, bm = budgetMonth(state.data.today), jetzt = bm.getFullYear() * 12 + bm.getMonth();
+    for (const grenze of [jetzt, Infinity]) for (let y = ys.length - 1; y >= 0; y--) for (let m = 11; m >= 0; m--) {
+      const l = ys[y].months[m].lohn;
+      if (l && ys[y].year * 12 + m <= grenze) { state.y = y; state.m = m; state.chartYear = Math.max(0, ys.findIndex(q => q.year === l.year)); return; }
     }
   }
 
+  // Erster Monat mit Lohn. Der allererste Januar lebt vom Lohn des Jahres davor, ohne den beginnt die Übersicht mit Februar.
+  function ersterMonat() {
+    const ys = state.data.years, anfang = Kern.LOHN_FOLGT && !ys[0].months[0].lohn ? 1 : 0; if (state.edit) return anfang;
+    for (let k = 0; k < ys.length * 12; k++) if (ys[Math.floor(k / 12)].months[k % 12].lohn) return k;
+    return letzterMonat();
+  }
+  // Letzter Monat, für den ein Lohn da ist. Weiter geht es nur beim Bearbeiten, damit neue Löhne eingetragen werden können.
+  function letzterMonat() {
+    const ys = state.data.years; if (state.edit) return ys.length * 12 - 1;
+    for (let k = ys.length * 12 - 1; k >= 0; k--) if (ys[Math.floor(k / 12)].months[k % 12].lohn) return k;
+    const bm = budgetMonth(state.data.today), y = ys.findIndex(q => q.year === bm.getFullYear()); return y < 0 ? 0 : y * 12 + bm.getMonth();
+  }
   function viewHome() {
     const d = state.data;
     if (!d.years.length) return '<div class="center-state"><span class="ms">info</span><h2>Kein Jahresblatt gefunden</h2></div>';
+    const grenze = letzterMonat(); if (state.y * 12 + state.m > grenze) { state.y = Math.floor(grenze / 12); state.m = grenze % 12; }
+    const anfang = ersterMonat(); if (state.y * 12 + state.m < anfang) { state.y = Math.floor(anfang / 12); state.m = anfang % 12; }
     blk('start', 'So fängst du an', cardStart());
     const { year, mo } = curMonth();
-    const first = state.y === 0 && state.m === 0;
-    const last = state.y === d.years.length - 1 && state.m === 11;
+    const first = state.y * 12 + state.m <= anfang;
+    const last = state.y * 12 + state.m >= grenze;
     const bm = budgetMonth(d.today); const isNow = bm.getFullYear() === year && bm.getMonth() === state.m;
 
     let h = '<div class="month-switch glass refract" data-lg="cap">' +
@@ -949,20 +973,23 @@
       '<button class="gbtn press" data-action="next" aria-label="Nächster Monat"' + (last ? ' disabled' : '') + '><span class="ms">chevron_right</span></button></div>';
 
     const mEd = 'monat:' + year + ':' + state.m; const oben = h; h = '';
-    if (monthHasIncome(mo)) {
+    // Lohn, von dem dieser Monat lebt: der vom Vormonat (kommt Ende des Monats)
+    const L = mo.lohn, vor = Kern.LOHN_FOLGT ? new Date(year, state.m - 1, 1) : new Date(year, state.m, 1);
+    const vorDa = d.years.some(y => y.year === vor.getFullYear()), lEd = 'monat:' + vor.getFullYear() + ':' + vor.getMonth(), lName = MONTHS[vor.getMonth()];
+    if (L) {
       // Dauerauftrag (Spalte G) enthält das Sparen schon; „Zum Leben“ (Spalte I) ist Einkommen minus Dauerauftrag.
-      const inc = mo.einnahmen || 0, save = mo.sparen || 0;
+      const inc = L.einnahmen || 0, save = mo.sparen || 0;
       const fix = (mo.ueberweisung || 0) - save;
-      const life = has(mo.leben) ? mo.leben : inc - fix - save;
+      const life = has(L.leben) ? L.leben : inc - fix - save;
       const segs = [
-        { n: 'Dauerauftrag Fixkosten', v: fix, c: 'var(--s-fix)' },
+        { n: save ? 'Fixkosten' : 'Dauerauftrag Fixkosten', v: fix, c: 'var(--s-fix)' },
         { n: 'Zum Leben', v: Math.max(life, 0), c: 'var(--s-life)' },
         { n: 'Sparen', v: save, c: 'var(--s-save)' }
       ];
       const tot = segs.reduce((a, s) => a + s.v, 0) || 1;
       h += '<section class="hero glass"><div class="eyebrow"><span class="ms">account_balance_wallet</span>Zum Leben übrig</div>' +
         '<div class="big">' + eurBig(life) + '</div>' +
-        '<div class="sub">von ' + esc(eur(inc)) + ' Einkommen, nach Dauerauftrag' + (save ? ' und Sparen' : '') + '</div>' +
+        '<div class="sub">' + (Kern.LOHN_FOLGT ? 'Lohn vom ' + esc(lName) + ' ' : 'Einkommen ') + esc(eur(inc)) + ' − Dauerauftrag ' + esc(eur(mo.ueberweisung)) + '</div>' +
         '<div class="donut-wrap">' + donutSvg(segs.filter(s => s.v > 0), Math.round(Math.max(life, 0) / tot * 100) + ' %', 'zum Leben', 'Aufteilung des Einkommens') + '</div>' +
         '<div class="legend">' + segs.filter(s => s.v > 0 || s.n !== 'Sparen').map(s =>
           '<div class="legend-row"><span class="dot" style="background:' + s.c + '"></span><span class="name">' + esc(s.n) + '</span>' +
@@ -971,14 +998,14 @@
     } else {
       h += '<section class="hero glass neutral compact"><div class="eyebrow"><span class="ms">schedule</span>Lohn noch nicht eingetragen</div>' +
         '<div class="big">' + eurBig(mo.ueberweisung) + '</div>' +
-        '<div class="sub">Dauerauftrag für ' + esc(MONTHS[state.m]) + '. Sobald du oben unter „Bearbeiten“ deinen Lohn einträgst, steht hier, was zum Leben bleibt.</div></section>';
+        '<div class="sub">Dauerauftrag für ' + esc(MONTHS[state.m]) + '. ' + (vorDa ? 'Sobald du oben unter „Bearbeiten“ deinen Lohn' + (Kern.LOHN_FOLGT ? ' vom ' + esc(lName) : '') + ' einträgst, steht hier, was zum Leben bleibt.' : 'Der Lohn vom Monat davor ist nicht eingetragen.') + '</div></section>';
     }
 
     blk('leben', 'Zum Leben übrig', h); h = '';
     // Einkommen
-    if (monthHasIncome(mo) || ED()) {
-      h += secHead('Einkommen') + '<div class="group glass">' +
-        cell('Hauptjob', mo.hauptjob, '', mEd) + cell('Nebenjob', mo.nebenjob, '', mEd) + cell('Gesamt aufs Hauptkonto', mo.einnahmen, 'total') + '</div>';
+    if (L || (ED() && vorDa)) {
+      h += secHead('Einkommen', Kern.LOHN_FOLGT ? '<span class="aside">Lohn vom ' + esc(lName) + '</span>' : '') + '<div class="group glass">' +
+        cell('Hauptjob', L && L.hauptjob, '', lEd) + cell('Nebenjob', L && L.nebenjob, '', lEd) + cell('Gesamt aufs Hauptkonto', L && L.einnahmen, 'total') + '</div>';
     }
     blk('einkommen', 'Einkommen', h); h = '';
 
@@ -1040,7 +1067,7 @@
       h += (ED() ? '<button class="cell ed"' + edAttr('privat:' + r.nr) + '>' : '<div class="cell">') + '<span class="two"><span class="t wrap" style="display:-webkit-box;font-size:15px">' + esc(r.was) + '</span><span class="s" style="display:block;font-size:13px">' + esc(r.datum) + (r.geplant ? ' (geplant)' : '') + '</span></span>' +
         '<span class="val" style="color:' + (r.betrag < 0 ? 'var(--label2)' : 'var(--green)') + '">' + (r.betrag > 0 ? '+' : '') + esc(eur(r.betrag)) + '</span>' + (ED() ? '<span class="ms pen">edit</span></button>' : '</div>');
     });
-    return h + '</div>' + plus('privat:neu', 'Buchung eintragen') + '';
+    return h + '</div>' + plus('privat:neu', 'Buchung eintragen');
   }
 
   function cardSparplan(mo) {
@@ -1124,6 +1151,11 @@
     // Fälligkeit i: gleicher Tag im Monat, im kurzen Monat am Monatsende (z. B. 30. → 28.02.)
     const due = i => { const m = new Date(first.getFullYear(), first.getMonth() + i, 1); m.setDate(Math.min(payDay, new Date(m.getFullYear(), m.getMonth() + 1, 0).getDate())); return m; };
     const zbRow = one('KREDIT_ZINSBINDUNG'); const zb = zbRow.datum ? parseDate(zbRow.datum) : null; k.zb = zb;
+    // Erste Rate laut Vertrag: Der erste Zinszeitraum ist oft ein paar Tage länger als ein Monat
+    const ez = one('KREDIT_ERSTZINS').betrag, ezF = !k.fromRest && has(ez) && r > 0 ? ez / (bal0 * r) : 1;
+    // Tilgungsplan der Bank (unsichtbar gespeichert, je Rate [Zinsen, Restschuld danach]): gilt, solange Betrag und Rate passen.
+    // Nach einer Sondertilgung rechnet die App selbst weiter, wie die Bank auf Cent gerundet.
+    const bp = (one('KREDIT_PLAN').plan || []), c2 = v => Math.round((v + 1e-9) * 100) / 100, planOk = !k.fromRest && bp.length > 1 && Math.abs(bp[0][0] + bal0 - bp[0][1] - rate) < 0.005;
     function sim(list) {
       const si = list.slice().sort((a, b) => a.datum < b.datum ? -1 : 1);
       let bal = bal0, i = 0, zinsSum = 0, zinsBis = 0, balToday = null, raten = 0, balZb = null;
@@ -1132,7 +1164,8 @@
         while (si.length && parseDate(si[0].datum) < d) bal -= Math.min(si.shift().betrag, bal);
         if (balToday === null && d > today) balToday = bal;
         if (bal <= 0.005) break;
-        const z = bal * r; const pay = Math.min(rate, bal + z);
+        const amPlan = planOk && i < bp.length && Math.abs(bal - (i ? bp[i - 1][1] : bal0)) < 0.005;
+        const zr = bal * r * (i === 0 ? ezF : 1), z = amPlan ? bp[i][0] : planOk ? c2(zr) : zr; const pay = amPlan ? bal + z - bp[i][1] : Math.min(rate, bal + z);
         if (pay <= z) { i = 1200; break; }
         bal = bal + z - pay; zinsSum += z; i++;
         if (d <= today) { zinsBis += z; raten = i; }
@@ -1167,7 +1200,7 @@
       h += '<div class="pad" style="font-size:15px;color:var(--label2);padding-top:14px">Restschuld noch nicht eingetragen</div>';
     }
     if (!k.done && has(k.rate)) h += cell('Monatliche Rate' + (k.rateCalc ? ' (berechnet)' : ''), k.rate);
-    if (!k.done && p && k.zb && has(p.balZb) && p.balZb > 1 && k.zb > parseDate(state.data.today)) h += cell('Restschuld Ende Zinsbindung (' + monthLabel(k.zb) + ')', p.balZb);
+    if (!k.done && p && k.zb && has(p.balZb) && p.balZb > 5 && k.zb > parseDate(state.data.today)) h += cell('Restschuld Ende Zinsbindung (' + monthLabel(k.zb) + ')', p.balZb);
     if (!k.done && k.entSum) h += cell('Dafür fällt weg', -k.entSum) + cell('Unterm Strich pro Monat', k.rate - k.entSum, 'total');
     return h + '</button>';
   }
@@ -1183,7 +1216,7 @@
     blk('gesamt', 'Restschuld gesamt', h);
     aktiv.forEach(k => { blk('k:' + k.name, k.name, kreditCard(k, ks.indexOf(k))); });
     if (fertig.length) blk('fertig', 'Abbezahlt', secHead('Abbezahlt') + fertig.map(k => kreditCard(k, ks.indexOf(k))).join(''));
-    blk('info', 'Hinweis', '<div class="sec-f">Antippen ' + (ED() ? 'zum Bearbeiten.' : 'für Details, Sondertilgungen und Zinsen.') + '</div>' + plus('kredit:neu', 'Kredit hinzufügen'));
+    blk('info', 'Hinweis', plus('kredit:neu', 'Kredit hinzufügen'));
     return '';
   }
   function sheetKredit(k) {
@@ -1202,8 +1235,7 @@
     if (g) h += '<div class="group">' + g + '</div>';
     if (p && k.zb) h += '<div class="group" style="margin-top:12px">' + cellText('Zinsbindung bis', k.zb.toLocaleDateString('de-DE')) + (p.balZb > 1 ? cell('Restschuld dann', p.balZb, 'total') : cellText('Restschuld dann', 'abbezahlt')) + '</div>';
     if (p && !p.endlos) h += '<div class="group" style="margin-top:12px">' + (full ? cell('Zinsen bisher', p.zinsBis) : '') + cell('Zinsen ' + (full ? 'insgesamt' : 'ab jetzt bis zum Ende'), p.zins) +
-      (full ? cell('Rückzahlung insgesamt', k.summe + p.zins, 'total') : '') + '</div>' +
-      (k.zb && !full ? '<div class="sec-f">Gerechnet mit dem heutigen Zins bis zum Ende. Nach der Zinsbindung gilt ein neuer Zinssatz.</div>' : '');
+      (full ? cell('Rückzahlung insgesamt', k.summe + p.zins, 'total') : '') + '</div>';
     if (k.sonder.length && p) {
       h += secHead('Sondertilgungen') + '<div class="group">' + k.sonder.map(s => cell(parseDate(s.datum).toLocaleDateString('de-DE') + (s.datum > state.data.today ? ' (geplant)' : ''), s.betrag)).join('') +
         (k.ohne ? cell('Spart Zinsen', k.ohne.zins - p.zins, 'total') + cellText('Früher fertig', (k.ohne.months - p.months) + ' Monate') : '') + '</div>';
@@ -1332,8 +1364,7 @@
           '<span class="s" style="display:block;white-space:normal;font-size:13px;line-height:1.3">Zinsen, Abschreibung, Gas, Wasser und mehr</span></span>' +
           '<span class="val">' + esc(eur(S.hausSum)) + '</span><span class="ms chev">chevron_right</span></button>' : '') +
         cell('Absetzbar', S.miete, 'total') +
-        (S.ein ? cell('Mieteinnahmen', S.ein) + cell(S.ein >= S.miete ? 'Überschuss' : 'Verlust', Math.abs(S.ein - S.miete)) : '') + '</div>' +
-        '<div class="sec-f">Rechnungen nur für die Mietwohnung zählen voll. Bei Kosten fürs ganze Haus zählt ihr Anteil' + (has(ant) ? ' von ' + Math.round(ant * 100) + '\u00A0%' : '') + '.</div>' + plus('termin:neu:STEUER_MIETE', 'Rechnung eintragen');
+        (S.ein ? cell('Mieteinnahmen', S.ein) + cell(S.ein >= S.miete ? 'Überschuss' : 'Verlust', Math.abs(S.ein - S.miete)) : '') + '</div>' + plus('termin:neu:STEUER_MIETE', 'Rechnung eintragen');
     }
     blk('mietwohnung', 'Mietwohnung', h); h = '';
     if (S.arbeit.length || ED()) {
@@ -1406,10 +1437,14 @@
 
   /* ---------- Einkommen ---------- */
   function viewMonate() {
-    const d = state.data; const Y = d.years[state.chartYear];
+    const d = state.data;
+    // Nur Jahre und Monate mit Lohn, beim Bearbeiten alle
+    let jahre = d.years.map((y, i) => ({ y, i })).filter(x => state.edit || x.y.months.some(monthHasIncome)); if (!jahre.length) jahre = [{ y: d.years[d.years.length - 1], i: d.years.length - 1 }];
+    if (!jahre.some(x => x.i === state.chartYear)) { state.chartYear = jahre[jahre.length - 1].i; state.chartSel = null; }
+    const Y = d.years[state.chartYear];
     let h = '';
-    if (d.years.length > 1) {
-      h += '<div class="segmented glass refract" data-lg="cap" data-n="' + d.years.length + '" data-sel="' + state.chartYear + '"><span class="thumb"></span>' + d.years.map((y, i) =>
+    if (jahre.length > 1) {
+      h += '<div class="segmented glass refract" data-lg="cap" data-n="' + jahre.length + '" data-sel="' + jahre.findIndex(x => x.i === state.chartYear) + '"><span class="thumb"></span>' + jahre.map(({ y, i }) =>
         '<button data-action="year" data-i="' + i + '" class="' + (i === state.chartYear ? 'on' : '') + '">' + y.year + '</button>').join('') + '</div>';
     }
     const filled = Y.months.map((m, i) => ({ m, i })).filter(x => monthHasIncome(x.m));
@@ -1427,16 +1462,14 @@
     // Summen
     if (filled.length) {
       const range = MONTHS_SHORT[filled[0].i] + (filled.length > 1 ? ' bis ' + MONTHS_SHORT[filled[filled.length - 1].i] : '');
-      h += secHead(Y.year + (Y.months[11] && monthHasIncome(Y.months[11]) ? ' Jahres-Recap' : ' bisher'), '<span class="aside">' + esc(range) + '</span>') + '<div class="group glass">' +
-        (steuerBrutto(Y.year) != null ? cell('Brutto', steuerBrutto(Y.year)) : '') + cell('Netto', sum('einnahmen')) + cell('Dauerauftrag Fixkosten', sum('ueberweisung')) +  '' +
-        cell('Zum Leben', sum('leben'), 'total') + cell('Ø Zum Leben pro Monat', sum('leben') / filled.length) + partCells(Y) + '</div>';
+      h += recapHtml(Y, filled, range);
     }
 
     blk('summen', 'Jahr im Überblick', h); h = '';
     // Monatsliste
-    h += secHead('Monate') + '<div class="group glass icons">';
+    if (filled.length || state.edit) h += secHead('Monate') + '<div class="group glass icons">';
     Y.months.forEach((m, i) => {
-      const inc = monthHasIncome(m); const open = state.openMonth === Y.year + '-' + i;
+      const inc = monthHasIncome(m); if (!inc && !state.edit) return; const open = state.openMonth === Y.year + '-' + i;
       h += '<div class="cell-wrap' + (open ? ' open' : '') + '"><button class="cell" data-action="month" data-i="' + i + '" aria-expanded="' + open + '">' +
         '<span class="tile txt" style="--tile:' + (inc ? 'var(--blue)' : 'var(--fill)') + '">' + MONTHS_SHORT[i] + '</span>' +
         '<span class="two"><span class="t" style="display:block">' + esc(MONTHS[i]) + '</span><span class="s" style="display:block">' +
@@ -1445,15 +1478,13 @@
         '<span class="ms chev">' + chevron() + '</span></button>';
       h += '<div class="disclose"><div>';
       if (open) {
-        h += '<div class="inner">' + cell('Brutto', m.brutto) + partRows(m) + cell('Netto gesamt', m.einnahmen) + cell('Zum Leben', m.leben, 'total') + cell('davon Hauptjob', m.hauptjob) + cell('davon Nebenjob', m.nebenjob) +
-          cell('Fixkosten (Ausgaben)', m.ausgaben) + cell(tabAn('haus') ? 'Miete & Beteiligungen' : 'Beteiligungen', m.eingaenge) + cell('Dauerauftrag', m.ueberweisung) +
-          partSpar(m) + '</div>' +
+        h += monatHtml(m) +
           (hinweisOf(m) ? '<div class="note"><span class="ms">info</span><div>' + esc(hinweisOf(m)) + '</div></div>' : '') +
-          '<div class="actions"><button class="btn-plain" data-action="gomonth" data-i="' + i + '">In Übersicht öffnen<span class="ms">chevron_right</span></button></div>';
+          '<div class="actions"><button class="btn-plain" data-action="gomonth" data-i="' + i + '">' + (inc && Kern.LOHN_FOLGT ? 'Übersicht ' + esc(m.folge.name) + ' öffnen' : 'In Übersicht öffnen') + '<span class="ms">chevron_right</span></button></div>';
       }
       h += '</div></div></div>';
     });
-    blk('monate', 'Monate', h + '</div>'); return oben;
+    blk('monate', 'Monate', h && h + '</div>'); return oben;
   }
 
   function chartSvg(Y, sel) {
@@ -1492,13 +1523,17 @@
     const S = d.fixSummen || {};
     const sumOut = has(S.ausgaben) ? S.ausgaben : out.reduce((a, x) => a + (x.betrag || 0), 0);
     const mi = (d.haus && d.haus.miete || [])[budgetMonth(d.today).getMonth()] || {};
+    // Dauerauftrag wie in Übersicht und Einkommen: aus dem laufenden Monat, also mit Sparrate und Korrektur
+    const bm = budgetMonth(d.today), mo = ((d.years || []).find(y => y.year === bm.getFullYear()) || { months: [] }).months[bm.getMonth()] || {};
+    const zeile = (n, v) => '<div class="cell"><span class="name">' + n + '</span><span class="val">' + esc(eur(v)) + '</span></div>';
 
     let h = '<section class="hero glass"><div class="eyebrow"><span class="ms">receipt_long</span>Fixkosten pro Monat</div>' +
       '<div class="big">' + eurBig(sumOut) + '</div><div class="sub">' + out.length + ' Posten vom Fixkostenkonto</div>' +
       '<div class="rows">' +
       (mi.gesamt ? '<div class="cell"><span class="name">− Miete vom Mieter</span><span class="val">' + esc(eur(mi.gesamt)) + '</span></div>' : '') +
       '<div class="cell"><span class="name">− Beteiligungen von anderen</span><span class="val">' + esc(eur(S.eingaenge)) + '</span></div>' +
-      '<div class="cell"><span class="name" style="color:#fff;font-weight:600">= Dauerauftrag nötig</span><span class="val" style="font-weight:700;font-size:19px">' + esc(eur(S.ueberweisung)) + '</span></div>' +
+      (mo.sparen ? zeile('+ Sparen', mo.sparen) : '') + (mo.korrektur ? zeile(mo.korrektur < 0 ? '− Korrektur' : '+ Korrektur', Math.abs(mo.korrektur)) : '') +
+      '<div class="cell"><span class="name" style="color:#fff;font-weight:600">= Dauerauftrag nötig</span><span class="val" style="font-weight:700;font-size:19px">' + esc(eur(has(mo.ueberweisung) ? mo.ueberweisung : S.ueberweisung)) + '</span></div>' +
       '</div></section>';
 
     if (ED() && d.haus.miete.length) h += '<div class="group glass" style="margin-top:10px">' + cell('Miete vom Mieter', mi.gesamt, '', 'miete') + '</div>';
@@ -1560,7 +1595,7 @@ function sheetSpar() {
     const list = rows.filter(r => r.act === a); if (!list.length) return;
     const s = list.reduce((x, r) => x + r.save, 0);
     h += secHead(a, '<span class="aside">' + esc(s > 0 ? '− ' + eur(s) : '') + '</span>') + '<div class="group glass">' +
-      list.map(r => '<div class="cell"><span class="two"><span class="t wrap" style="display:-webkit-box">' + esc(r.x.name) + '</span><span class="s" style="display:block">' + esc(r.note || '') + '</span></span><span class="val">' + esc(eur(r.cur)) + (r.save > 0 ? '<span class="s" style="display:block">→ ' + esc(eur(r.target)) + '</span>' : '') + '</span></div>').join('') + '</div>';
+      list.map(r => '<div class="cell"><span class="two"><span class="t wrap" style="display:-webkit-box">' + esc(r.x.name) + '</span><span class="s" style="display:block">' + esc(r.note || '') + '</span></span><span class="val" style="text-align:right">' + esc(eur(r.cur)) + (r.save > 0 ? '<span class="s" style="display:block">→ ' + esc(eur(r.target)) + '</span>' : '') + '</span></div>').join('') + '</div>';
   });
   return h + '<div class="note"><span class="ms">info</span><div>Ziele bei „Wechseln“ sind Schätzungen, keine Angebote. Vor dem Wechsel das echte Angebot prüfen.</div></div>';
 }
@@ -1594,9 +1629,9 @@ function sheetSpar() {
         '<div class="group glass">' + cell('Anteil Mieter an den Kosten', nk.summeMieter) + cell('Vorauszahlungen des Mieters', nk.vorauszahlungen) + '</div>';
       blk('nk', 'Nebenkosten-Vorschau', h); h = secHead('Kosten im Jahr', '<span class="aside">Mieter ' + (nk.items[0] && has(nk.items[0].anteil) ? Math.round(nk.items[0].anteil * 100) : 0) + ' %</span>') + '<div class="group glass">';
       nk.items.forEach((x, xi) => {
-        h += (ED() ? '<button class="cell ed"' + edAttr('nk:' + xi) + '>' : '<div class="cell">') + '<span class="two"><span class="t" style="display:block">' + esc(x.name) + '</span><span class="s" style="display:block">' + (has(x.jahr) ? esc(eur(x.jahr)) + ' im Jahr' : 'Betrag offen') + '</span></span><span class="val">' + (has(x.jahr) ? esc(eur(x.mieter)) : '<span class="pill">offen</span>') + '</span>' + (ED() ? '<span class="ms pen">edit</span></button>' : '</div>');
+        h += (ED() ? '<button class="cell ed"' + edAttr('nk:' + xi) + '>' : '<div class="cell">') + '<span class="two"><span class="t" style="display:block;white-space:normal;line-height:1.25">' + esc(String(x.name).replace(/([a-zäöüß])versicherung/g, '$1\u00ADversicherung').replace(/ \/ /g, '\u00A0/ ')) + '</span><span class="s" style="display:block">' + (has(x.jahr) ? esc(eur(x.jahr)) + ' im Jahr' : 'Betrag offen') + '</span></span><span class="val">' + (has(x.jahr) ? esc(eur(x.mieter)) : '<span class="pill">offen</span>') + '</span>' + (ED() ? '<span class="ms pen">edit</span></button>' : '</div>');
       });
-      h += '</div>' + plus('nk:neu', 'Kostenart hinzufügen') + '<div class="sec-f">Vorschau aus den Abschlägen. Für die echte Abrechnung trägst du über „Bearbeiten“ die Jahresbeträge ein.</div>';
+      h += '</div>' + plus('nk:neu', 'Kostenart hinzufügen');
       blk('nkkosten', 'Nebenkosten im Jahr', h); h = '';
     }
 
@@ -1697,6 +1732,7 @@ function sheetSpar() {
     (i ? '<button class="mini" aria-label="Eintrag entfernen" data-action="wertweg" data-ed="' + esc(art + ':' + i) + '"><span class="ms">delete</span></button>' : '') + '</div>').join('') + '</div>' : '';
   const monatText = k => { const p = k.split('-').map(Number); return MONTHS[p[1] - 1] + ' ' + p[0]; };
 
+  const WDH = [['', 'nein'], ['T7', 'jede Woche'], ['T14', 'alle 2 Wochen'], ['T28', 'alle 4 Wochen'], ['T35', 'alle 5 Wochen'], ['M1', 'jeden Monat'], ['M2', 'alle 2 Monate'], ['M3', 'alle 3 Monate'], ['M5', 'alle 5 Monate'], ['M6', 'alle 6 Monate'], ['M12', 'jedes Jahr']];
   const EDIT = {
     monat(j, m) {
       const w = state.work, k = Kern.ym(Number(j), Number(m)), M = jahrDa(w, Number(j))[m], bo = w.termine.find(t => t.konto === 'BRUTTO' && t.datum.slice(0, 7) === k && has(t.betrag));
@@ -1748,7 +1784,7 @@ function sheetSpar() {
       if (art !== 'LOHNSTEUER' && art !== 'KREDIT_ZWECK') fe.push({ k: 'datum', l: 'Datum', t: 'datum', v: t.datum, muss: true });
       if (art === 'STEUER_MIETE') fe.push({ k: 'ganz', l: 'Rechnung fürs ganze Haus', t: 'an', v: false, h: 'dann zählt nur der Anteil der Wohnung' });
       if (art === 'STEUER_ARBEIT') fe.push({ titel: 'Rechenhilfe' }, { k: 'n', l: 'Anzahl', t: 'zahl', v: null, h: 'zum Beispiel Tage' }, { k: 'je', l: 'mal', t: 'eur', v: null }, { titel: 'Angaben' });
-      if (eigen) fe.push({ k: 'konto', l: 'Konto', t: 'text', v: t.konto });
+      if (eigen) fe.push({ k: 'wdh', l: 'Wiederholt sich', t: 'wahl', v: t.wdh || '', o: WDH.concat(t.wdh && !WDH.some(x => x[0] === t.wdh) ? [[t.wdh, 'eigener Abstand']] : []), h: 'immer für die nächsten 12 Monate' }, { k: 'konto', l: 'Konto', t: 'text', v: t.konto });
       fe.push({ k: 'hinweis', l: art === 'LOHNSTEUER' ? 'Formular' : 'Notiz', t: 'lang', v: t.hinweis });
       openForm({
         titel: neu ? T[0] + ' eintragen' : T[0], log: kurz || T[0], felder: fe,
@@ -1756,7 +1792,7 @@ function sheetSpar() {
           if ((v.n != null) !== (v.je != null)) return 'Für die Rechenhilfe brauchst du Anzahl und Betrag.';
           const an = (w.haus || {}).anteil, altH = t.hinweis; if (v.ganz && !has(an)) return 'Trage zuerst im Tab Haus den Anteil der Mietwohnung ein.';
           if (v.was != null) { t.was = vs ? vs + ': ' + v.was : v.was; form.log = v.was; } else if (!t.was) t.was = (vs ? vs + ': ' : '') + T[0];
-          t.betrag = v.betrag; if (v.datum) t.datum = v.datum; if (eigen) t.konto = v.konto; t.hinweis = v.hinweis;
+          t.betrag = v.betrag; if (v.datum) t.datum = v.datum; if (eigen) { t.konto = v.konto; if (v.wdh) t.wdh = v.wdh; else delete t.wdh; } t.hinweis = v.hinweis;
           if (v.n != null) { t.betrag = Kern.r2(v.n * v.je); if (!v.hinweis || v.hinweis === altH) t.hinweis = zeig(v.n) + ' × ' + eur(v.je); }
           if (v.ganz && has(v.betrag)) { const a = an; t.betrag = Kern.r2(v.betrag * a); t.hinweis = [Math.round(a * 100) + ' % von ' + eur(v.betrag), v.hinweis].filter(Boolean).join(', '); }
           if (neu) w.termine.push(t);
@@ -1882,7 +1918,7 @@ function sheetSpar() {
   const ausBlende = tab => ((((cur() || {}).einst || {}).aus || {})[tab]) || [];
   function blockHtml(tab) {
     const aus = ausBlende(tab), l = geordnet(tab);
-    if (state.edit === 'ordnen') return l.length ? '<div class="sec-f" style="margin:0 4px 10px">Am Griff ziehen zum Verschieben. Mit dem Auge blendest du ein Fenster aus.</div><div class="group glass" id="ordnen">' + l.map(b => '<div class="cell ord' + (aus.includes(b.id) ? ' weg' : '') + '" data-b="' + esc(b.id) + '"><span class="ms griff">drag_indicator</span><span class="name">' + esc(b.name) + '</span><button class="mini" data-action="auge" data-b="' + esc(b.id) + '" aria-label="' + (aus.includes(b.id) ? 'Einblenden' : 'Ausblenden') + '"><span class="ms line">' + (aus.includes(b.id) ? 'visibility_off' : 'visibility') + '</span></button></div>').join('') + '</div>' : '<div class="sec-f">Hier gibt es nichts zu verschieben.</div>';
+    if (state.edit === 'ordnen') return l.length ? '<div class="group glass" id="ordnen">' + l.map(b => '<div class="cell ord' + (aus.includes(b.id) ? ' weg' : '') + '" data-b="' + esc(b.id) + '"><span class="ms griff">drag_indicator</span><span class="name">' + esc(b.name) + '</span><button class="mini" data-action="auge" data-b="' + esc(b.id) + '" aria-label="' + (aus.includes(b.id) ? 'Einblenden' : 'Ausblenden') + '"><span class="ms line">' + (aus.includes(b.id) ? 'visibility_off' : 'visibility') + '</span></button></div>').join('') + '</div>' : '';
     const da = l.filter(b => ED() || !aus.includes(b.id));
     return da.map(b => '<div class="blk">' + b.html + '</div>').join('') || (l.length ? '<div class="center-state"><span class="ms">visibility_off</span><h2>Alles ausgeblendet</h2><p>Über „Bearbeiten“ und „Anordnen“ holst du Fenster zurück.</p></div>' : '');
   }
@@ -1929,9 +1965,8 @@ function sheetSpar() {
     let h = secHead('Eintragen') + '<div class="group glass icons"><button class="cell" data-action="ki">' + tile('auto_awesome', 'var(--purple)') + '<span class="two"><span class="t" style="display:block">Mit KI eintragen</span><span class="s" style="display:block;white-space:normal">Aus Fotos oder Stichworten</span></span><span class="ms chev">chevron_right</span></button></div>' + secHead('Speicher') + '<div class="group glass icons">' + syncZeile() +
       '<button class="cell" data-action="staende">' + tile('history', 'var(--blue)') + '<span class="name">Alte Stände</span><span class="ms chev">chevron_right</span></button>' +
       '<button class="cell" data-action="verbinden">' + tile('link', 'var(--green)') + '<span class="name">' + (verb() ? 'Verbindung ändern' : 'Google Drive verbinden') + '</span><span class="ms chev">chevron_right</span></button>' +
-      (verb() ? '<button class="cell" data-action="verbkopie">' + tile('content_copy', 'var(--gray)') + '<span class="name">Zweites Gerät verbinden</span><span class="ms chev">chevron_right</span></button>' : '') + '</div>' +
-      '<div class="sec-f">' + (verb() ? 'Jede Änderung wird ein neuer Stand, auf dem Handy und in deinem Google Drive. Alte Stände werden nie überschrieben.' : 'Geht das Gerät verloren, sind auch die Zahlen weg. Mit Google Drive sind sie zusätzlich gesichert.') + '</div>';
-    h += secHead('Bereiche') + '<div class="group glass icons">' + TABS.filter(t => t[0] !== 'home' && t[0] !== 'einst').map(t => '<label class="cell">' + tile(t[1], 'var(--indigo)') + '<span class="name">' + t[2] + '</span><input type="checkbox" class="schalter" data-tabschalter="' + t[0] + '"' + (tabAn(t[0]) ? ' checked' : '') + '></label>').join('') + '</div><div class="sec-f">Ausschalten blendet einen Bereich nur aus. Seine Zahlen bleiben gespeichert.</div>';
+      (verb() ? '<button class="cell" data-action="verbkopie">' + tile('content_copy', 'var(--gray)') + '<span class="name">Zweites Gerät verbinden</span><span class="ms chev">chevron_right</span></button>' : '') + '</div>' + (verb() ? '' : '<div class="note" style="margin-top:10px"><span class="ms">info</span><div>Geht das Gerät verloren, sind auch die Zahlen weg. Mit Google Drive sind sie zusätzlich gesichert.</div></div>');
+    h += secHead('Bereiche') + '<div class="group glass icons">' + TABS.filter(t => t[0] !== 'home' && t[0] !== 'einst').map(t => '<label class="cell">' + tile(t[1], 'var(--indigo)') + '<span class="name">' + t[2] + '</span><input type="checkbox" class="schalter" data-tabschalter="' + t[0] + '"' + (tabAn(t[0]) ? ' checked' : '') + '></label>').join('') + '</div>';
     h += secHead('App') + '<div class="group glass">' + '<button class="cell" data-action="namen"><span class="name">Namen der Sparkonten</span><span class="ms chev">chevron_right</span></button>' + '<button class="cell" data-action="wechsel"><span class="name">Neuer Monat beginnt</span><span class="val">am ' + Kern.wechsel() + '.</span><span class="ms chev">chevron_right</span></button>' + cellText('Version', B) + '</div>';
     return h.replace('sec-h"', 'sec-h" style="margin-top:4px"');
   }
@@ -1944,21 +1979,21 @@ function sheetSpar() {
   }
   function sheetStaende() {
     const lokal = LS.get(K_HIST) || []; state.staende = lokal.map(x => ({ zeit: x.zeit, info: x.info, stand: x.stand, ort: 'Handy' }));
-    const zeichne = (fuss) => {
+    const zeichne = () => {
       const l = state.staende;
-      return '<h3>Alte Stände</h3><div class="meta" style="margin-bottom:14px">Antippen zum Ansehen und Zurückholen</div><div class="group">' + cellText('Jetzt', standZeit(sync.zeit) + (sync.info ? ', ' + sync.info : '')) + l.map((x, i) => '<button class="cell" data-action="stand" data-i="' + i + '"><span class="two"><span class="t" style="display:block">' + esc(standZeit(x.zeit)) + '</span><span class="s" style="display:block">' + esc([x.info, x.ort].filter(Boolean).join(' · ')) + '</span></span><span class="ms chev">chevron_right</span></button>').join('') + '</div><div class="sec-f" id="stFuss">' + fuss + '</div>';
+      return '<h3>Alte Stände</h3><div class="meta" style="margin-bottom:14px">Antippen zum Ansehen und Zurückholen</div><div class="group">' + cellText('Jetzt', standZeit(sync.zeit) + (sync.info ? ', ' + sync.info : '')) + l.map((x, i) => '<button class="cell" data-action="stand" data-i="' + i + '"><span class="two"><span class="t" style="display:block">' + esc(standZeit(x.zeit)) + '</span><span class="s" style="display:block">' + esc([x.info, x.ort].filter(Boolean).join(' · ')) + '</span></span><span class="ms chev">chevron_right</span></button>').join('') + '</div><i id="stFuss" hidden></i>';
     };
-    openSheet(zeichne('Google Drive wird abgefragt …'));
+    openSheet(zeichne());
     dienst('list').then(j => {
       const da = new Set(j.liste.map(x => x.zeit)); state.staende = j.liste.filter(x => x.id !== sync.id).map(x => ({ zeit: x.zeit, info: x.info, id: x.id, ort: 'Google Drive' })).concat(state.staende.filter(x => !da.has(x.zeit))).sort((a, b) => a.zeit < b.zeit ? 1 : -1);
-      if ($('#stFuss')) openSheet(zeichne(j.mehr ? 'Es werden die neuesten 200 Stände gezeigt. Ältere liegen im Ordner „Meine Finanzen“ in deinem Google Drive.' : 'Alle Stände liegen im Ordner „Meine Finanzen“ in deinem Google Drive.'));
-    }).catch(() => { const f = $('#stFuss'); if (f) f.textContent = 'Google Drive ist gerade nicht erreichbar. Hier siehst du nur die Stände auf diesem Handy.'; if (f && !verb()) f.textContent = 'Das sind die letzten Stände auf diesem Gerät. Mit Google Drive bleiben alle erhalten.'; });
+      if ($('#stFuss')) openSheet(zeichne());
+    }).catch(() => { if ($('#stFuss') && verb()) toast('Google Drive nicht erreichbar', true); });
   }
   function sheetStand(i) {
     const x = state.staende[i];
     const zeig2 = s => {
       state.zurueck = { stand: s, zeit: x.zeit }; const d = Kern.build(s, heute(), ''), bm = Kern.budgetMonat(heute()).split('-').map(Number), Y = d.years.find(y => y.year === bm[0]), m = Y && Y.months[bm[1] - 1];
-      openSheet('<h3>Stand vom ' + esc(standZeit(x.zeit)) + '</h3><div class="meta" style="margin-bottom:14px">' + esc(x.info || '') + '</div><div class="group">' + cell('Fixkosten im Monat', d.fixSummen.ausgaben) + (m ? cell('Dauerauftrag ' + MONTHS[bm[1] - 1], m.ueberweisung) : '') + (d.privat ? cell((s.namen || {}).privat || 'Sparkonto', d.privat.stand) : '') + cellText('Einträge', String(s.termine.length + s.fix.length + s.privat.length)) + '</div><button class="btn-voll" data-action="zurueckholen">Diesen Stand zurückholen</button><div class="sec-f">Der jetzige Stand bleibt erhalten, du kannst also jederzeit wieder vor.</div>');
+      openSheet('<h3>Stand vom ' + esc(standZeit(x.zeit)) + '</h3><div class="meta" style="margin-bottom:14px">' + esc(x.info || '') + '</div><div class="group">' + cell('Fixkosten im Monat', d.fixSummen.ausgaben) + (m ? cell('Dauerauftrag ' + MONTHS[bm[1] - 1], m.ueberweisung) : '') + (d.privat ? cell((s.namen || {}).privat || 'Sparkonto', d.privat.stand) : '') + cellText('Einträge', String(s.termine.length + s.fix.length + s.privat.length)) + '</div><button class="btn-voll" data-action="zurueckholen">Diesen Stand zurückholen</button>');
     };
     if (x.stand) return zeig2(x.stand);
     openSheet('<h3>Stand wird geladen …</h3><div style="height:60px"></div>');
@@ -2060,10 +2095,12 @@ Format (nur ein Beispiel, die Werte nicht übernehmen):
           anwenden(f.werte); tag(w, 'fix');
         } });
     });
+    // Ausgezahlt Ende Dezember = Lohn für Dezember, davon lebt der Januar
+    const kiLohnMonat = tag => { const p = Kern.budgetMonat(tag).split('-').map(Number), t = new Date(p[0], p[1] - 1 - (Kern.LOHN_FOLGT ? 1 : 0), 1); return Kern.ym(t.getFullYear(), t.getMonth()); };
     // Lohn: mehrere Lohnzettel für denselben Monat gehören zusammen
     const M = {};
     liste('lohn').forEach(x => {
-      const netto = kiZahl(x.netto), br = kiZahl(x.brutto), aus = kiDatum(x.ausgezahlt_am), m = aus ? Kern.budgetMonat(aus) : kiMonat(x.monat), job = /neben|mini/i.test(x.job) ? 'nebenjob' : 'hauptjob';
+      const netto = kiZahl(x.netto), br = kiZahl(x.brutto), aus = kiDatum(x.ausgezahlt_am), m = aus ? kiLohnMonat(aus) : kiMonat(x.monat), job = /neben|mini/i.test(x.job) ? 'nebenjob' : 'hauptjob';
       const t = (job === 'hauptjob' ? 'Hauptjob' : 'Nebenjob') + (m ? ' ' + monatText(m) : '');
       if (!m) return nein('Lohn', t, 'Der Monat fehlt'); if (netto === null || netto < 0) return nein('Lohn', t, 'Der Nettobetrag fehlt');
       const o = M[m] = M[m] || { jobs: {}, fertig: {}, vorher: null }; if (o.jobs[job]) return nein('Lohn', t, 'Kommt in der Antwort doppelt vor'); o.jobs[job] = 1;
@@ -2108,8 +2145,7 @@ Format (nur ein Beispiel, die Werte nicht übernehmen):
     openSheet('<h3>Mit KI eintragen</h3><div class="meta" style="margin:4px 0 16px">Fotos oder Stichworte rein, fertige Einträge raus. Geht mit ChatGPT, Claude oder Gemini.</div><div class="group">' +
       schritt(1, 'Kopiere den Auftrag für die KI.') + schritt(2, 'Füge ihn in einem neuen Chat ein. Schick Fotos dazu, bei Kontoauszügen am besten vom ganzen Jahr. Oder schreib einfach: „Miete 800, Strom 95, Netflix 14“.') + schritt(3, 'Kopiere die ganze Antwort der KI und füge sie hier ein.') + '</div>' +
       '<button class="btn-voll" data-action="kikopie">Auftrag kopieren</button><div class="group" style="margin-top:18px"><label class="cell ff lang"><span class="fl">Antwort der KI</span><textarea id="kiText" rows="4" placeholder="Hier einfügen" autocapitalize="off" autocorrect="off" spellcheck="false">' + esc(kiEingabe) + '</textarea></label></div>' +
-      '<div class="err" id="fErr">' + esc(fehler || '') + '</div><button class="btn-voll" data-action="kiweiter">Weiter</button>' +
-      '<div class="sec-f">Gespeichert wird erst, wenn du die Liste geprüft hast. Was du der KI schickst, geht an deren Anbieter. Deck Kontonummern und Steuernummern auf Fotos am besten ab.</div>');
+      '<div class="err" id="fErr">' + esc(fehler || '') + '</div><button class="btn-voll" data-action="kiweiter">Weiter</button>');
   }
   function kiKopieren(el) {
     const t = kiAuftrag(), fertig = () => { el.textContent = 'Kopiert, jetzt zur KI wechseln'; haptic(8); };
@@ -2130,8 +2166,7 @@ Format (nur ein Beispiel, die Werte nicht übernehmen):
       h += secHead(g);
       if (g === 'Fixkosten' && kiListe.some(x => x.g === g && x.tun)) {
         const F = kiListe.filter(x => x.g === g && x.tun), M = [...new Set(F.map(x => x.ab))];
-        h += '<div class="group" style="margin-bottom:10px"><label class="cell ff"><span class="fl">Gilt ab<small>' + (M.length > 1 ? 'verschiedene Monate, hier für alle gleich setzen' : 'für alle Fixkosten hier') + '</small></span><input type="month" id="kiAb" value="' + (M.length === 1 ? M[0] : '') + '"></label></div>' +
-          (F.some(x => x.ohneMonat) ? '<div class="sec-f" style="color:var(--orange);margin-top:0">Die KI hat keinen Monat genannt. Prüfe, ob er stimmt.</div>' : '');
+        h += '<div class="group" style="margin-bottom:10px"><label class="cell ff"><span class="fl">Gilt ab<small>' + (M.length > 1 ? 'verschiedene Monate, hier für alle gleich setzen' : 'für alle Fixkosten hier') + (F.some(x => x.ohneMonat) ? '<span style="color:var(--orange)"><br>Monat war nicht genannt, bitte prüfen</span>' : '') + '</small></span><input type="month" id="kiAb" value="' + (M.length === 1 ? M[0] : '') + '"></label></div>';
       }
       h += '<div class="group">' + kiListe.map((x, i) => x.g !== g ? '' : '<label class="cell kiz"><span class="two"><span class="t" style="display:block;white-space:normal">' + esc(x.t) + '</span><span class="s" style="display:block;white-space:normal' + (x.zu ? ';color:var(--orange)' : '') + '">' + esc(x.s) + '</span>' + (x.endet ? '<span class="s" style="display:block;white-space:normal;color:var(--orange)">' + esc(x.endet) + '</span>' : '') + '</span>' +
         (x.zu ? '' : '<span class="val">' + (has(x.v) ? esc(eur(x.v)) : 'offen') + (x.proM ? '<small>im Monat</small>' : '') + (has(x.alt) ? '<small>bisher ' + esc(eur(x.alt)) + '</small>' : '') + '</span><input type="checkbox" class="schalter" data-ki="' + i + '"' + (x.an ? ' checked' : '') + '>') + '</label>').join('') + '</div>';
@@ -2318,7 +2353,7 @@ Format (nur ein Beispiel, die Werte nicht übernehmen):
       case 'prev': step(-1); break;
       case 'next': step(1); break;
       case 'year': {
-        const seg = el.closest('.segmented'); if (seg) { seg.dataset.sel = i; placeThumbs(); }
+        const seg = el.closest('.segmented'); if (seg) { seg.dataset.sel = [...seg.querySelectorAll('button')].indexOf(el); placeThumbs(); }
         state.chartYear = i; state.chartSel = null; state.openMonth = null; haptic(5); setTimeout(() => render(), 160); break;
       }
       case 'bar': state.chartSel = i; haptic(4); render('static'); break;
@@ -2337,12 +2372,12 @@ Format (nur ein Beispiel, die Werte nicht übernehmen):
         if (monthHasIncome(d.years[state.chartYear].months[i])) state.chartSel = i;
         setTimeout(() => {
           keep();
-          const wrap = $('#main').querySelectorAll('.cell-wrap')[i];
+          const wb = $('#main').querySelector('[data-action=month][data-i="' + i + '"]'), wrap = wb && wb.closest('.cell-wrap');
           if (wrap) { wrap.classList.remove('open'); void wrap.offsetHeight; requestAnimationFrame(() => wrap.classList.add('open')); }
         }, prevOpen ? 200 : 0);
         break;
       }
-      case 'gomonth': state.y = state.chartYear; state.m = i; state.tab = 'home'; render(); window.scrollTo(0, 0); break;
+      case 'gomonth': { state.y = state.chartYear; state.m = i; const q = state.data.years[state.y].months[i], z = monthHasIncome(q) ? state.data.years.findIndex(y => y.year === q.folge.year) : -1; if (z >= 0) { state.y = z; state.m = q.folge.i; } } state.tab = 'home'; render(); window.scrollTo(0, 0); break;
       case 'filter': state.filter = el.dataset.v; haptic(4); render('static'); break;
       case 'fix': openSheet(sheetFix(d.fixkosten[i])); break;
       case 'spar': openSheet(sheetSpar()); break;
@@ -2356,27 +2391,39 @@ Format (nur ein Beispiel, die Werte nicht übernehmen):
     }
   });
   function step(dir) {
-    let m = state.m + dir, y = state.y; const n = state.data.years.length;
-    if (m < 0) { if (y === 0) return; y--; m = 11; }
-    if (m > 11) { if (y === n - 1) return; y++; m = 0; }
+    const ys = state.data.years, von = ersterMonat(), bis = letzterMonat(); let k = state.y * 12 + state.m + dir;
+    while (!state.edit && k > von && k < bis && !ys[Math.floor(k / 12)].months[k % 12].lohn) k += dir;
+    if (k < von || k > bis) return; const y = Math.floor(k / 12), m = k % 12;
     state.m = m; state.y = y; haptic(5); render(dir > 0 ? 'from-r' : 'from-l');
   }
   $('#scrim').addEventListener('click', closeSheet);
   document.addEventListener('change', e => { if (e.target.id === 'kiAb') { kiMonatSetzen(e.target.value); return; } const kiI = e.target.dataset && e.target.dataset.ki; if (kiI != null) { haptic(4); kiSchalten(Number(kiI), e.target.checked); return; } const t = e.target.dataset && e.target.dataset.tabschalter; if (t) { haptic(5); einstellen(t, e.target.checked); } });
   document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('.sheet input')) { e.preventDefault(); e.target.blur(); } });
-  // Neue Version: wird angezeigt und auf Tippen geladen, die Installation bleibt dieselbe.
+  // Neue Version: ein blauer Punkt am Aktualisieren-Knopf. Aktualisieren lädt erst die neue Version, sonst die Daten.
   function neueVersion() {
     return fetch('index.html?chk=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => {
       const m = /<meta name="app-build" content="([^"]+)"/.exec(t), c = document.querySelector('meta[name="app-build"]').content;
-      const da = !!m && m[1] !== c; $('#upd').hidden = !da; return da;
+      const da = !!m && m[1] !== c; $('#btnRefresh').classList.toggle('neu', da); return da;
     }).catch(() => false);
   }
-  function versionLaden() { (window.caches ? caches.keys().then(k => Promise.all(k.map(x => caches.delete(x)))) : Promise.resolve()).then(() => location.reload()); }
-  $('#upd').addEventListener('click', versionLaden);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) { neueVersion(); if (state.stand && !state.work) load(false); } });
+  function versionLaden() { try { sessionStorage.setItem('mf_neu', state.tab); } catch (e) {} (window.caches ? caches.keys().then(k => Promise.all(k.map(x => caches.delete(x)))) : Promise.resolve()).then(() => location.reload()); }
+  function aktualisieren() {
+    $('#btnRefresh').classList.add('spin');
+    Promise.race([neueVersion(), new Promise(r => setTimeout(() => r(false), 4000))]).then(da => { if (da && !state.edit) versionLaden(); else load(true); });
+  }
+  // Nach 10 Minuten im Hintergrund startet die App ganz neu, sonst nur bei neuem Tag neu rechnen.
+  // Angefangenes Bearbeiten bleibt als Entwurf erhalten.
+  let wegSeit = null;
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { wegSeit = Date.now(); return; }
+    if (wegSeit && Date.now() - wegSeit >= 600000) { location.reload(); return; }
+    wegSeit = null; neueVersion();
+    if (state.data && !$('#sheet').classList.contains('show') && state.data.today !== heute()) { rebuild(); render('static'); }
+    if (state.stand && !state.work) load(false);
+  });
   window.addEventListener('online', () => hochladen());
   $('#btnRefresh').addEventListener('click', () => {
-    neueVersion(); load(true);
+    aktualisieren();
   });
   $('#btnEdit').addEventListener('click', () => { if (state.edit) editEnde(true); else editStart(); });
   $('#btnWeg').addEventListener('click', () => {
@@ -2412,7 +2459,7 @@ Format (nur ein Beispiel, die Werte nicht übernehmen):
     const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy; sx = null;
     if (pulling && parseFloat(ptr.style.height || 0) >= 56) {
       ptr.style.transition = 'height .3s'; ptr.style.height = '44px'; ptr.querySelector('.ms').textContent = 'progress_activity';
-      ptr.querySelector('.ms').style.animation = 'spin .9s linear infinite'; haptic(10); load(true);
+      ptr.querySelector('.ms').style.animation = 'spin .9s linear infinite'; haptic(10); aktualisieren();
     } else if (pulling) { ptr.style.transition = 'height .3s var(--ease)'; ptr.style.height = '0'; }
     pulling = false;
     if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.5) { const order = tabsDa().map(t => t[0]); const j = order.indexOf(state.tab) + (dx < 0 ? 1 : -1); if (j >= 0 && j < order.length) { state.tab = order[j]; haptic(8); render(dx < 0 ? 'from-r' : 'from-l'); window.scrollTo(0, 0); } }
@@ -2448,6 +2495,8 @@ Format (nur ein Beispiel, die Werte nicht übernehmen):
 
   moveLens(true);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { moveLens(true); placeThumbs(); refreshGlass(); });
+  let nachUpdate = null; try { nachUpdate = sessionStorage.getItem('mf_neu'); sessionStorage.removeItem('mf_neu'); } catch (e) {}
+  if (nachUpdate) { if (TITLES[nachUpdate]) state.tab = nachUpdate; setTimeout(() => toast('App ist auf dem neuesten Stand'), 700); }
   load(false); setTimeout(neueVersion, 2500);
 })();
 </script>

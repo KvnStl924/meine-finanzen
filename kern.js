@@ -69,6 +69,21 @@
       monat: { gesamt: r2(sumJ / 12), mieter: r2(sumM / 12), eigen: r2((sumJ - sumM) / 12) }, mieteJahr: mj
     };
   }
+  // Termine, die sich wiederholen: wdh = 'T35' (alle 35 Tage) oder 'M3' (alle 3 Monate). Es gibt immer alle Termine
+  // der nächsten zwölf Monate, vergangene fallen von selbst weg. Fällt einer aufs Wochenende, zählt der Montag danach.
+  function wiederholt(t, today) {
+    const m = /^([TM])(\d+)$/.exec(t.wdh || ''), schritt = m ? Number(m[2]) : 0; if (!schritt) return [t];
+    const iso = d => ym(d.getFullYear(), d.getMonth()) + '-' + pad(d.getDate()), b = t.datum.split('-').map(Number), h = today.split('-').map(Number);
+    const ende = iso(new Date(h[0] + 1, h[1] - 1, h[2])), out = [];
+    for (let i = 0; i < 5000; i++) {
+      let d;
+      if (m[1] === 'T') d = new Date(b[0], b[1] - 1, b[2] + i * schritt);
+      else { d = new Date(b[0], b[1] - 1 + i * schritt, 1); d.setDate(Math.min(b[2], new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate())); }
+      if (d.getDay() === 6) d.setDate(d.getDate() + 2); else if (d.getDay() === 0) d.setDate(d.getDate() + 1);
+      const k = iso(d); if (k > ende) break; if (k >= today) out.push(Object.assign({}, t, { datum: k }));
+    }
+    return out;
+  }
   // Zeilen, die aus anderen Eingaben berechnet werden (nicht im Speicherstand abgelegt)
   function berechneteZeilen(s) {
     const out = [];
@@ -93,6 +108,8 @@
     });
     return out;
   }
+  // Der Lohn von Ende Dezember bezahlt den Dauerauftrag vom Januar. Gespeichert ist er im Monat, für den er verdient wurde.
+  const LOHN_FOLGT = false;
   function build(s, today, stempel) {
     tag = (s.einst && s.einst.wechsel) || 25;
     const bm = budgetMonat(today), bj = Number(bm.slice(0, 4));
@@ -100,7 +117,7 @@
     // Das laufende Jahr ist immer da, auch wenn noch nichts eingetragen wurde.
     if (jahre.indexOf(bj) < 0) jahre.push(bj);
     jahre.sort((a, b) => a - b);
-    const years = jahre.map(j => {
+    const jahrVon = j => {
       const M = s.jahre[j] || monate(((s.jahre[j - 1] || [])[11] || {}).sparen || null);
       return {
         year: j, months: M.map((m, i) => {
@@ -114,10 +131,24 @@
           };
         })
       };
-    });
+    };
+    const years = jahre.map(jahrVon);
+    if (LOHN_FOLGT) {
+      // folge = Monat, den dieser Lohn bezahlt; lohn = Lohn, von dem dieser Monat lebt
+      const hol = (j, i) => (years.find(y => y.year === j) || jahrVon(j)).months[i];
+      years.forEach(y => y.months.forEach((m, i) => {
+        const j2 = i < 11 ? y.year : y.year + 1, i2 = (i + 1) % 12, n = hol(j2, i2), da = num(m.hauptjob) || num(m.nebenjob);
+        m.folge = { year: j2, i: i2, name: n.name, ausgaben: n.ausgaben, eingaenge: n.eingaenge, sparen: n.sparen, ueberweisung: n.ueberweisung };
+        m.leben = da ? r2(m.einnahmen - n.ueberweisung) : null;
+        if (da) n.lohn = { year: y.year, i, name: m.name, hauptjob: m.hauptjob, nebenjob: m.nebenjob, einnahmen: m.einnahmen, leben: m.leben };
+      }));
+    } else years.forEach(y => y.months.forEach((m, i) => {
+      m.folge = { year: y.year, i, name: m.name, ausgaben: m.ausgaben, eingaenge: m.eingaenge, sparen: m.sparen, ueberweisung: m.ueberweisung };
+      if (num(m.hauptjob) || num(m.nebenjob)) m.lohn = { year: y.year, i, name: m.name, hauptjob: m.hauptjob, nebenjob: m.nebenjob, einnahmen: m.einnahmen, leben: m.leben };
+    }));
     const fx = fixIm(s, bm), mi = mieteIm(s, bm);
     const aus = fixSumme(s, bm, 'Ausgabe'), ein = fixSumme(s, bm, 'Eingang');
-    const termine = berechneteZeilen(s).concat((s.termine || []).map((t, i) => Object.assign({}, t, { nr: i })))
+    const termine = berechneteZeilen(s).concat((s.termine || []).reduce((a, t, i) => a.concat(wiederholt(Object.assign({}, t, { nr: i }), today)), []))
       .map((t, i) => [t, i]).sort((a, b) => a[0].datum < b[0].datum ? -1 : a[0].datum > b[0].datum ? 1 : a[1] - b[1]).map(x => x[0]);
     const priv = (s.privat || []).map((r, i) => ({ datum: r.datum.split('-').reverse().join('.'), iso: r.datum, was: r.was, betrag: r2(r.betrag), geplant: r.datum > today, nr: i }))
       .sort((a, b) => a.iso < b.iso ? -1 : a.iso > b.iso ? 1 : a.nr - b.nr);
@@ -135,6 +166,6 @@
       haus: haus(s, bm)
     };
   }
-  const Kern = { MONATE, num, r2, ym, gueltig, budgetMonat, wechsel: () => tag, leer, monate, build, mieteIm, fixIm };
+  const Kern = { MONATE, LOHN_FOLGT, num, r2, ym, gueltig, budgetMonat, wechsel: () => tag, leer, monate, build, mieteIm, fixIm };
   if (typeof module !== 'undefined' && module.exports) module.exports = Kern; else root.Kern = Kern;
 })(typeof window !== 'undefined' ? window : globalThis);
